@@ -35,4 +35,25 @@ void main() {
     expect(find.text('Discover'), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
   });
+
+  testWidgets('reloads saved movies when tab is selected',
+      (WidgetTester tester) async {
+    final repository = MockMovieRepository();
+    when(() => repository.getUnseenMovies(page: any(named: 'page')))
+        .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
+    when(() => repository.getSavedMovies())
+        .thenAnswer((_) async => []);
+    when(() => repository.saveMovieInteraction(
+          movie: any(named: 'movie'),
+          status: any(named: 'status'),
+        )).thenAnswer((_) async {});
+
+    await tester.pumpWidget(PlotTwistApp(repository: repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+
+    verify(() => repository.getSavedMovies()).called(2);
+  });
 }

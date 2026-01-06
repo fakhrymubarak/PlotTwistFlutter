@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/tmdb_config.dart';
-import '../../../discovery/domain/repositories/movie_repository.dart';
-import '../../../discovery/domain/usecases/get_saved_movies.dart';
 import '../bloc/saved_movies_bloc.dart';
-import '../bloc/saved_movies_event.dart';
 import '../bloc/saved_movies_state.dart';
 
 class SavedMoviesScreen extends StatelessWidget {
@@ -14,13 +11,7 @@ class SavedMoviesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final repository = context.read<MovieRepository>();
-    return BlocProvider(
-      create: (_) => SavedMoviesBloc(
-        getSavedMovies: GetSavedMovies(repository),
-      )..add(const LoadSavedMoviesRequested()),
-      child: const _SavedMoviesView(),
-    );
+    return const _SavedMoviesView();
   }
 }
 
