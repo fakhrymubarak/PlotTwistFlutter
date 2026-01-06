@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:plot_twist/app/plot_twist_app.dart';
+import 'package:plot_twist/features/discovery/domain/entities/movie.dart';
+import 'package:plot_twist/features/discovery/domain/entities/unseen_movies_page.dart';
+import 'package:plot_twist/features/discovery/domain/repositories/movie_repository.dart';
 
-import 'package:plot_twist/main.dart';
+class MockMovieRepository extends Mock implements MovieRepository {}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUpAll(() {
+    registerFallbackValue(const Movie(
+      id: 0,
+      title: 'Fallback',
+      posterPath: null,
+      overview: '',
+    ));
+    registerFallbackValue(MovieStatus.saved);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('renders the app shell', (WidgetTester tester) async {
+    final repository = MockMovieRepository();
+    when(() => repository.getUnseenMovies(page: any(named: 'page')))
+        .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
+    when(() => repository.getSavedMovies())
+        .thenAnswer((_) async => []);
+    when(() => repository.saveMovieInteraction(
+          movie: any(named: 'movie'),
+          status: any(named: 'status'),
+        )).thenAnswer((_) async {});
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(PlotTwistApp(repository: repository));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Discover'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
   });
 }
