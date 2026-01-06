@@ -3,6 +3,7 @@ import '../../domain/entities/unseen_movies_page.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../datasources/movie_local_data_source.dart';
 import '../datasources/movie_remote_data_source.dart';
+import '../models/movie_model.dart';
 
 class MovieRepositoryImpl implements MovieRepository {
   MovieRepositoryImpl({
@@ -14,13 +15,34 @@ class MovieRepositoryImpl implements MovieRepository {
   final MovieLocalDataSource localDataSource;
 
   @override
-  Future<UnseenMoviesPage> getUnseenMovies({required int page}) {
-    throw UnimplementedError();
+  Future<UnseenMoviesPage> getUnseenMovies({required int page}) async {
+    final seenIds = await localDataSource.fetchSeenMovieIds();
+    var currentPage = page;
+
+    while (true) {
+      final remoteMovies =
+          await remoteDataSource.discoverMovies(page: currentPage);
+      if (remoteMovies.isEmpty) {
+        return UnseenMoviesPage(page: currentPage, movies: const []);
+      }
+
+      final unseenMovies = remoteMovies
+          .where((movie) => !seenIds.contains(movie.id))
+          .map<Movie>((movie) => movie)
+          .toList();
+
+      if (unseenMovies.isNotEmpty) {
+        return UnseenMoviesPage(page: currentPage, movies: unseenMovies);
+      }
+
+      currentPage += 1;
+    }
   }
 
   @override
-  Future<List<Movie>> getSavedMovies() {
-    throw UnimplementedError();
+  Future<List<Movie>> getSavedMovies() async {
+    final saved = await localDataSource.fetchSavedMovies();
+    return saved.map<Movie>((movie) => movie).toList();
   }
 
   @override
@@ -28,6 +50,9 @@ class MovieRepositoryImpl implements MovieRepository {
     required Movie movie,
     required MovieStatus status,
   }) {
-    throw UnimplementedError();
+    return localDataSource.saveMovieInteraction(
+      movie: MovieModel.fromEntity(movie),
+      status: status,
+    );
   }
 }
