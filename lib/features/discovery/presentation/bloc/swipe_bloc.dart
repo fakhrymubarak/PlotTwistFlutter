@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/movie.dart';
@@ -69,19 +71,19 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   }
 
   Future<void> _onSwipeRight(SwipeRight event, Emitter<SwipeState> emit) async {
-    await _saveMovieInteraction(
+    _removeSwipedMovie(event.movie, emit);
+    unawaited(_saveMovieInteraction(
       movie: event.movie,
       status: MovieStatus.saved,
-    );
-    _removeSwipedMovie(event.movie, emit);
+    ));
   }
 
   Future<void> _onSwipeLeft(SwipeLeft event, Emitter<SwipeState> emit) async {
-    await _saveMovieInteraction(
+    _removeSwipedMovie(event.movie, emit);
+    unawaited(_saveMovieInteraction(
       movie: event.movie,
       status: MovieStatus.discarded,
-    );
-    _removeSwipedMovie(event.movie, emit);
+    ));
   }
 
   void _removeSwipedMovie(Movie movie, Emitter<SwipeState> emit) {
