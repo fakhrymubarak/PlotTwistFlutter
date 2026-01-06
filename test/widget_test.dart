@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plot_twist/app/plot_twist_app.dart';
@@ -55,5 +56,29 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => repository.getSavedMovies()).called(2);
+  });
+
+  testWidgets('refreshes saved movies on pull to refresh',
+      (WidgetTester tester) async {
+    final repository = MockMovieRepository();
+    when(() => repository.getUnseenMovies(page: any(named: 'page')))
+        .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
+    when(() => repository.getSavedMovies())
+        .thenAnswer((_) async => []);
+    when(() => repository.saveMovieInteraction(
+          movie: any(named: 'movie'),
+          status: any(named: 'status'),
+        )).thenAnswer((_) async {});
+
+    await tester.pumpWidget(PlotTwistApp(repository: repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    verify(() => repository.getSavedMovies()).called(3);
   });
 }
