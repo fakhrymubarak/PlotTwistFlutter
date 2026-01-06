@@ -38,6 +38,12 @@ class _SwipeViewState extends State<_SwipeView> {
   final CardSwiperController _controller = CardSwiperController();
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -96,13 +102,15 @@ class _SwipeViewState extends State<_SwipeView> {
                         _SwipeActionButton(
                           icon: Icons.close,
                           color: const Color(0xFFE05656),
-                          onPressed: () => _controller.swipeLeft(),
+                          onPressed: () =>
+                              _controller.swipe(CardSwiperDirection.left),
                         ),
                         const SizedBox(width: 24),
                         _SwipeActionButton(
                           icon: Icons.favorite,
                           color: const Color(0xFF52C569),
-                          onPressed: () => _controller.swipeRight(),
+                          onPressed: () =>
+                              _controller.swipe(CardSwiperDirection.right),
                         ),
                       ],
                     ),
