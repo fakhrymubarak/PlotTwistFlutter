@@ -88,4 +88,31 @@ void main() {
           .called(1);
     },
   );
+
+  blocTest<SwipeBloc, SwipeState>(
+    'removes swiped movie from list on swipe left',
+    build: () {
+      when(() => saveMovieInteraction(
+            movie: any(named: 'movie'),
+            status: any(named: 'status'),
+          )).thenAnswer((_) async {});
+      return bloc;
+    },
+    seed: () => const SwipeLoaded(
+      movies: [
+        Movie(id: 1, title: 'Movie', posterPath: '/poster.jpg', overview: ''),
+        Movie(id: 2, title: 'Next', posterPath: '/next.jpg', overview: ''),
+      ],
+      nextPage: 2,
+    ),
+    act: (bloc) => bloc.add(const SwipeLeft(movie: movie)),
+    expect: () => const [
+      SwipeLoaded(
+        movies: [
+          Movie(id: 2, title: 'Next', posterPath: '/next.jpg', overview: ''),
+        ],
+        nextPage: 2,
+      ),
+    ],
+  );
 }
