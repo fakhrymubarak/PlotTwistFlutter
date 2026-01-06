@@ -18,6 +18,15 @@ final class LoadMoviesRequested extends SwipeEvent {
   List<Object?> get props => [page];
 }
 
+final class LoadMoreRequested extends SwipeEvent {
+  const LoadMoreRequested({required this.page});
+
+  final int page;
+
+  @override
+  List<Object?> get props => [page];
+}
+
 final class SwipeRight extends SwipeEvent {
   const SwipeRight({required this.movie});
 

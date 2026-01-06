@@ -115,4 +115,30 @@ void main() {
       ),
     ],
   );
+
+  blocTest<SwipeBloc, SwipeState>(
+    'appends movies when load more is requested',
+    build: () {
+      when(() => getUnseenMovies(page: 2)).thenAnswer(
+        (_) async => const UnseenMoviesPage(
+          page: 2,
+          movies: [
+            Movie(id: 3, title: 'More', posterPath: '/more.jpg', overview: ''),
+          ],
+        ),
+      );
+      return bloc;
+    },
+    seed: () => const SwipeLoaded(movies: [movie], nextPage: 2),
+    act: (bloc) => bloc.add(const LoadMoreRequested(page: 2)),
+    expect: () => const [
+      SwipeLoaded(
+        movies: [
+          Movie(id: 1, title: 'Movie', posterPath: '/poster.jpg', overview: ''),
+          Movie(id: 3, title: 'More', posterPath: '/more.jpg', overview: ''),
+        ],
+        nextPage: 3,
+      ),
+    ],
+  );
 }

@@ -80,17 +80,25 @@ class _SwipeViewState extends State<_SwipeView> {
                       cardBuilder: (context, index, percentX, percentY) {
                         return MovieCard(movie: state.movies[index]);
                       },
+                      allowedSwipeDirection:
+                          const AllowedSwipeDirection.symmetric(horizontal: true),
                       onSwipe: (previousIndex, currentIndex, direction) {
                         _handleSwipe(
                           state.movies,
                           previousIndex,
                           direction,
                         );
+                        if (currentIndex == null) {
+                          context.read<SwipeBloc>().add(
+                                LoadMoviesRequested(page: state.nextPage),
+                              );
+                        } else if (state.movies.length - currentIndex <= 2) {
+                          context.read<SwipeBloc>().add(
+                                LoadMoreRequested(page: state.nextPage),
+                              );
+                        }
                         return true;
                       },
-                      onEnd: () => context
-                          .read<SwipeBloc>()
-                          .add(LoadMoviesRequested(page: state.nextPage)),
                     ),
                   ),
                   const SizedBox(height: 12),

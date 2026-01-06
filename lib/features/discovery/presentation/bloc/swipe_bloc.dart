@@ -14,12 +14,14 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
         _saveMovieInteraction = saveMovieInteraction,
         super(const SwipeLoading()) {
     on<LoadMoviesRequested>(_onLoadMoviesRequested);
+    on<LoadMoreRequested>(_onLoadMoreRequested);
     on<SwipeRight>(_onSwipeRight);
     on<SwipeLeft>(_onSwipeLeft);
   }
 
   final GetUnseenMovies _getUnseenMovies;
   final SaveMovieInteraction _saveMovieInteraction;
+  bool _isLoadingMore = false;
 
   Future<void> _onLoadMoviesRequested(
     LoadMoviesRequested event,
@@ -35,6 +37,34 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
       }
     } catch (error) {
       emit(SwipeError(error.toString()));
+    }
+  }
+
+  Future<void> _onLoadMoreRequested(
+    LoadMoreRequested event,
+    Emitter<SwipeState> emit,
+  ) async {
+    if (_isLoadingMore) {
+      return;
+    }
+    final currentState = state;
+    if (currentState is! SwipeLoaded) {
+      return;
+    }
+
+    _isLoadingMore = true;
+    try {
+      final result = await _getUnseenMovies(page: event.page);
+      if (result.movies.isEmpty) {
+        return;
+      }
+      final combined = List<Movie>.from(currentState.movies)
+        ..addAll(result.movies);
+      emit(SwipeLoaded(movies: combined, nextPage: result.page + 1));
+    } catch (_) {
+      return;
+    } finally {
+      _isLoadingMore = false;
     }
   }
 
