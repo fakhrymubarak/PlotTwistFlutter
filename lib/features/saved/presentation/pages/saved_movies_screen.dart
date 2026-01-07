@@ -39,6 +39,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
   bool _hasLoadedGenres = false;
   int? _selectedGenreId;
   SavedSortOption _sortOption = SavedSortOption.name;
+  bool _isSortAscending = true;
 
   @override
   Widget build(BuildContext context) {
@@ -70,13 +71,22 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
                       genres: _sortedGenres(),
                       selectedGenreId: _selectedGenreId,
                       sortOption: _sortOption,
+                      isSortAscending: _isSortAscending,
                       onGenreChanged: (value) {
                         setState(() => _selectedGenreId = value);
                       },
                       onSortChanged: (value) {
                         if (value != null) {
-                          setState(() => _sortOption = value);
+                          setState(() {
+                            _sortOption = value;
+                            _isSortAscending = _defaultSortAscending(value);
+                          });
                         }
+                      },
+                      onSortDirectionToggle: () {
+                        setState(() {
+                          _isSortAscending = !_isSortAscending;
+                        });
                       },
                     )),
                     if (movies.isEmpty)
@@ -276,18 +286,33 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
     }).toList();
 
     filtered.sort((a, b) {
+      int compare;
       switch (_sortOption) {
         case SavedSortOption.name:
-          return a.title.compareTo(b.title);
+          compare = a.title.compareTo(b.title);
+          break;
         case SavedSortOption.year:
-          return _yearForMovie(b.releaseDate)
-              .compareTo(_yearForMovie(a.releaseDate));
+          compare =
+              _yearForMovie(a.releaseDate).compareTo(_yearForMovie(b.releaseDate));
+          break;
         case SavedSortOption.rating:
-          return b.voteAverage.compareTo(a.voteAverage);
+          compare = a.voteAverage.compareTo(b.voteAverage);
+          break;
       }
+      return _isSortAscending ? compare : -compare;
     });
 
     return filtered;
+  }
+
+  bool _defaultSortAscending(SavedSortOption option) {
+    switch (option) {
+      case SavedSortOption.name:
+        return true;
+      case SavedSortOption.year:
+      case SavedSortOption.rating:
+        return false;
+    }
   }
 
   int _yearForMovie(String? releaseDate) {
@@ -303,15 +328,19 @@ class _FilterBar extends StatelessWidget {
     required this.genres,
     required this.selectedGenreId,
     required this.sortOption,
+    required this.isSortAscending,
     required this.onGenreChanged,
     required this.onSortChanged,
+    required this.onSortDirectionToggle,
   });
 
   final List<Genre> genres;
   final int? selectedGenreId;
   final SavedSortOption sortOption;
+  final bool isSortAscending;
   final ValueChanged<int?> onGenreChanged;
   final ValueChanged<SavedSortOption?> onSortChanged;
+  final VoidCallback onSortDirectionToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -375,6 +404,14 @@ class _FilterBar extends StatelessWidget {
               ],
               onChanged: onSortChanged,
             ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: onSortDirectionToggle,
+            icon: Icon(
+              isSortAscending ? Icons.arrow_upward : Icons.arrow_downward,
+            ),
+            tooltip: isSortAscending ? 'Ascending' : 'Descending',
           ),
         ],
       ),
