@@ -78,6 +78,9 @@ class _SwipeViewState extends State<_SwipeView> {
                       controller: _controller,
                       cardsCount: state.movies.length,
                       cardBuilder: (context, index, percentX, percentY) {
+                        if (index >= state.movies.length) {
+                          return const SizedBox.shrink();
+                        }
                         return MovieCard(movie: state.movies[index]);
                       },
                       allowedSwipeDirection:
@@ -88,11 +91,8 @@ class _SwipeViewState extends State<_SwipeView> {
                           previousIndex,
                           direction,
                         );
-                        if (currentIndex == null) {
-                          context.read<SwipeBloc>().add(
-                                LoadMoviesRequested(page: state.nextPage),
-                              );
-                        } else if (state.movies.length - currentIndex <= 2) {
+                        if (currentIndex != null &&
+                            state.movies.length - currentIndex <= 2) {
                           context.read<SwipeBloc>().add(
                                 LoadMoreRequested(page: state.nextPage),
                               );
