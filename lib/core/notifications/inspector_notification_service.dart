@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +24,7 @@ class InspectorNotificationService {
       'Open the in-app network inspector.';
   static const String _permissionRequestedKey =
       'inspector_notification_permission_requested';
+  static bool _isRequestingPermissions = false;
 
   Future<void> initialize({
     required NetworkInspector inspector,
@@ -80,34 +82,57 @@ class InspectorNotificationService {
       return;
     }
 
+    if (_isRequestingPermissions) {
+      return;
+    }
+
+    _isRequestingPermissions = true;
+
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        await _plugin
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
-            ?.requestNotificationsPermission();
+        try {
+          await _plugin
+              .resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin>()
+              ?.requestNotificationsPermission();
+        } on PlatformException catch (error) {
+          if (error.code != 'permissionRequestInProgress') {
+            rethrow;
+          }
+        } finally {
+          _isRequestingPermissions = false;
+        }
         break;
       case TargetPlatform.iOS:
-        await _plugin
-            .resolvePlatformSpecificImplementation<
-                IOSFlutterLocalNotificationsPlugin>()
-            ?.requestPermissions(
-              alert: true,
-              badge: false,
-              sound: false,
-            );
+        try {
+          await _plugin
+              .resolvePlatformSpecificImplementation<
+                  IOSFlutterLocalNotificationsPlugin>()
+              ?.requestPermissions(
+                alert: true,
+                badge: false,
+                sound: false,
+              );
+        } finally {
+          _isRequestingPermissions = false;
+        }
         break;
       case TargetPlatform.macOS:
-        await _plugin
-            .resolvePlatformSpecificImplementation<
-                MacOSFlutterLocalNotificationsPlugin>()
-            ?.requestPermissions(
-              alert: true,
-              badge: false,
-              sound: false,
-            );
+        try {
+          await _plugin
+              .resolvePlatformSpecificImplementation<
+                  MacOSFlutterLocalNotificationsPlugin>()
+              ?.requestPermissions(
+                alert: true,
+                badge: false,
+                sound: false,
+              );
+        } finally {
+          _isRequestingPermissions = false;
+        }
         break;
       default:
+        _isRequestingPermissions = false;
         break;
     }
   }
