@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/tmdb_config.dart';
+import '../../../discovery/domain/entities/genre.dart';
+import '../../../discovery/domain/entities/movie.dart';
+import '../../../discovery/domain/repositories/movie_repository.dart';
+import '../../../discovery/domain/usecases/get_genres.dart';
 import '../bloc/saved_movies_bloc.dart';
 import '../bloc/saved_movies_event.dart';
 import '../bloc/saved_movies_state.dart';
@@ -16,11 +20,32 @@ class SavedMoviesScreen extends StatelessWidget {
   }
 }
 
-class _SavedMoviesView extends StatelessWidget {
+enum SavedSortOption {
+  name,
+  year,
+  rating,
+}
+
+class _SavedMoviesView extends StatefulWidget {
   const _SavedMoviesView();
 
   @override
+  State<_SavedMoviesView> createState() => _SavedMoviesViewState();
+}
+
+class _SavedMoviesViewState extends State<_SavedMoviesView> {
+  final Map<int, String> _genreMap = {};
+  bool _loadingGenres = false;
+  bool _hasLoadedGenres = false;
+  int? _selectedGenreId;
+  SavedSortOption _sortOption = SavedSortOption.name;
+
+  @override
   Widget build(BuildContext context) {
+    if (!_loadingGenres && !_hasLoadedGenres) {
+      _loadGenres(context);
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('My PlotTwists'),
@@ -32,71 +57,131 @@ class _SavedMoviesView extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             }
             if (state is SavedMoviesLoaded) {
+              final movies = _applyFilters(state.movies);
               return RefreshIndicator(
                 onRefresh: () async {
                   context
                       .read<SavedMoviesBloc>()
                       .add(const LoadSavedMoviesRequested());
                 },
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: state.movies.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final movie = state.movies[index];
-                    final posterPath = movie.posterPath;
-                    final posterUrl = posterPath == null
-                        ? null
-                        : '${TmdbConfig.imageBaseUrl}$posterPath';
-
-                    return Dismissible(
-                      key: ValueKey(movie.id),
-                      direction: DismissDirection.endToStart,
-                      confirmDismiss: (_) =>
-                          _confirmDelete(context, movie.title),
-                      onDismissed: (_) {
-                        context
-                            .read<SavedMoviesBloc>()
-                            .add(DeleteSavedMovieRequested(id: movie.id));
+                child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: _FilterBar(
+                      genres: _sortedGenres(),
+                      selectedGenreId: _selectedGenreId,
+                      sortOption: _sortOption,
+                      onGenreChanged: (value) {
+                        setState(() => _selectedGenreId = value);
                       },
-                      background: Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE05656),
-                          borderRadius: BorderRadius.circular(12),
+                      onSortChanged: (value) {
+                        if (value != null) {
+                          setState(() => _sortOption = value);
+                        }
+                      },
+                    )),
+                    if (movies.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Text(
+                            'No saved movies match your filters.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ),
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: const Icon(
-                          Icons.delete_outline,
-                          color: Colors.white,
-                        ),
-                      ),
-                      child: ListTile(
-                        tileColor: const Color(0xFFF7F7F7),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        leading: posterUrl == null
-                            ? const Icon(Icons.local_movies)
-                            : ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: CachedNetworkImage(
-                                  imageUrl: posterUrl,
-                                  width: 48,
-                                  fit: BoxFit.cover,
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final movie = movies[index];
+                              final posterPath = movie.posterPath;
+                              final posterUrl = posterPath == null
+                                  ? null
+                                  : '${TmdbConfig.imageBaseUrl}$posterPath';
+                              final year = _yearForMovie(movie.releaseDate);
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Dismissible(
+                                  key: ValueKey(movie.id),
+                                  direction: DismissDirection.endToStart,
+                                  confirmDismiss: (_) =>
+                                      _confirmDelete(context, movie.title),
+                                  onDismissed: (_) {
+                                    context.read<SavedMoviesBloc>().add(
+                                          DeleteSavedMovieRequested(
+                                              id: movie.id),
+                                        );
+                                  },
+                                  background: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE05656),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    alignment: Alignment.centerRight,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20),
+                                    child: const Icon(
+                                      Icons.delete_outline,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  child: ListTile(
+                                    tileColor: const Color(0xFFF7F7F7),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    leading: posterUrl == null
+                                        ? const Icon(Icons.local_movies)
+                                        : ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            child: CachedNetworkImage(
+                                              imageUrl: posterUrl,
+                                              width: 48,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                    title: Text(movie.title),
+                                    subtitle: Text(
+                                      movie.overview.isEmpty
+                                          ? 'Saved for later'
+                                          : movie.overview,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    trailing: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          movie.voteAverage.toStringAsFixed(1),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge,
+                                        ),
+                                        if (year > 0)
+                                          Text(
+                                            year.toString(),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelSmall,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                        title: Text(movie.title),
-                        subtitle: Text(
-                          movie.overview.isEmpty
-                              ? 'Saved for later'
-                              : movie.overview,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                              );
+                            },
+                            childCount: movies.length,
+                          ),
                         ),
                       ),
-                    );
-                  },
+                  ],
                 ),
               );
             }
@@ -151,5 +236,140 @@ class _SavedMoviesView extends StatelessWidget {
       },
     );
     return result ?? false;
+  }
+
+  Future<void> _loadGenres(BuildContext context) async {
+    _loadingGenres = true;
+    try {
+      final repository = context.read<MovieRepository>();
+      final genres = await GetGenres(repository)();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _genreMap
+          ..clear()
+          ..addEntries(genres.map((genre) => MapEntry(genre.id, genre.name)));
+      });
+    } catch (_) {
+      return;
+    } finally {
+      _loadingGenres = false;
+      _hasLoadedGenres = true;
+    }
+  }
+
+  List<Genre> _sortedGenres() {
+    final genres = _genreMap.entries
+        .map((entry) => Genre(id: entry.key, name: entry.value))
+        .toList();
+    genres.sort((a, b) => a.name.compareTo(b.name));
+    return genres;
+  }
+
+  List<Movie> _applyFilters(List<Movie> movies) {
+    final filtered = movies.where((movie) {
+      if (_selectedGenreId == null) {
+        return true;
+      }
+      return movie.genreIds.contains(_selectedGenreId);
+    }).toList();
+
+    filtered.sort((a, b) {
+      switch (_sortOption) {
+        case SavedSortOption.name:
+          return a.title.compareTo(b.title);
+        case SavedSortOption.year:
+          return _yearForMovie(b.releaseDate)
+              .compareTo(_yearForMovie(a.releaseDate));
+        case SavedSortOption.rating:
+          return b.voteAverage.compareTo(a.voteAverage);
+      }
+    });
+
+    return filtered;
+  }
+
+  int _yearForMovie(String? releaseDate) {
+    if (releaseDate == null || releaseDate.isEmpty) {
+      return 0;
+    }
+    return int.tryParse(releaseDate.split('-').first) ?? 0;
+  }
+}
+
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.genres,
+    required this.selectedGenreId,
+    required this.sortOption,
+    required this.onGenreChanged,
+    required this.onSortChanged,
+  });
+
+  final List<Genre> genres;
+  final int? selectedGenreId;
+  final SavedSortOption sortOption;
+  final ValueChanged<int?> onGenreChanged;
+  final ValueChanged<SavedSortOption?> onSortChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: DropdownButtonFormField<int?>(
+              value: selectedGenreId,
+              decoration: const InputDecoration(
+                labelText: 'Genre',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: [
+                const DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text('All genres'),
+                ),
+                ...genres.map(
+                  (genre) => DropdownMenuItem<int?>(
+                    value: genre.id,
+                    child: Text(genre.name),
+                  ),
+                ),
+              ],
+              onChanged: onGenreChanged,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: DropdownButtonFormField<SavedSortOption>(
+              value: sortOption,
+              decoration: const InputDecoration(
+                labelText: 'Sort by',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: SavedSortOption.name,
+                  child: Text('Name'),
+                ),
+                DropdownMenuItem(
+                  value: SavedSortOption.year,
+                  child: Text('Year'),
+                ),
+                DropdownMenuItem(
+                  value: SavedSortOption.rating,
+                  child: Text('Rating'),
+                ),
+              ],
+              onChanged: onSortChanged,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

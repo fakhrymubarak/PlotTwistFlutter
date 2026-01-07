@@ -25,6 +25,7 @@ void main() {
         .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
     when(() => repository.getSavedMovies())
         .thenAnswer((_) async => []);
+    when(() => repository.getGenres()).thenAnswer((_) async => []);
     when(() => repository.saveMovieInteraction(
           movie: any(named: 'movie'),
           status: any(named: 'status'),
@@ -44,6 +45,7 @@ void main() {
         .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
     when(() => repository.getSavedMovies())
         .thenAnswer((_) async => []);
+    when(() => repository.getGenres()).thenAnswer((_) async => []);
     when(() => repository.saveMovieInteraction(
           movie: any(named: 'movie'),
           status: any(named: 'status'),
@@ -65,6 +67,7 @@ void main() {
         .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
     when(() => repository.getSavedMovies())
         .thenAnswer((_) async => []);
+    when(() => repository.getGenres()).thenAnswer((_) async => []);
     when(() => repository.saveMovieInteraction(
           movie: any(named: 'movie'),
           status: any(named: 'status'),

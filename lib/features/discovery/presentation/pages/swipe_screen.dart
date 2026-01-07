@@ -4,6 +4,7 @@ import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 
 import '../../domain/entities/movie.dart';
 import '../../domain/repositories/movie_repository.dart';
+import '../../domain/usecases/get_genres.dart';
 import '../../domain/usecases/get_unseen_movies.dart';
 import '../../domain/usecases/save_movie_interaction.dart';
 import '../bloc/swipe_bloc.dart';
@@ -36,6 +37,9 @@ class _SwipeView extends StatefulWidget {
 
 class _SwipeViewState extends State<_SwipeView> {
   final CardSwiperController _controller = CardSwiperController();
+  final Map<int, String> _genreMap = {};
+  bool _loadingGenres = false;
+  bool _hasLoadedGenres = false;
 
   @override
   void dispose() {
@@ -45,6 +49,10 @@ class _SwipeViewState extends State<_SwipeView> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_loadingGenres && !_hasLoadedGenres) {
+      _loadGenres(context);
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('PlotTwist'),
@@ -81,7 +89,11 @@ class _SwipeViewState extends State<_SwipeView> {
                         if (index >= state.movies.length) {
                           return const SizedBox.shrink();
                         }
-                        return MovieCard(movie: state.movies[index]);
+                        final movie = state.movies[index];
+                        return MovieCard(
+                          movie: movie,
+                          genres: _resolveGenres(movie.genreIds),
+                        );
                       },
                       allowedSwipeDirection:
                           const AllowedSwipeDirection.symmetric(horizontal: true),
@@ -147,6 +159,38 @@ class _SwipeViewState extends State<_SwipeView> {
     } else if (direction == CardSwiperDirection.left) {
       context.read<SwipeBloc>().add(SwipeLeft(movie: movie));
     }
+  }
+
+  Future<void> _loadGenres(BuildContext context) async {
+    _loadingGenres = true;
+    try {
+      final repository = context.read<MovieRepository>();
+      final genres = await GetGenres(repository)();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _genreMap
+          ..clear()
+          ..addEntries(genres.map((genre) => MapEntry(genre.id, genre.name)));
+      });
+    } catch (_) {
+      return;
+    } finally {
+      _loadingGenres = false;
+      _hasLoadedGenres = true;
+    }
+  }
+
+  List<String> _resolveGenres(List<int> ids) {
+    final names = <String>[];
+    for (final id in ids) {
+      final name = _genreMap[id];
+      if (name != null && name.isNotEmpty) {
+        names.add(name);
+      }
+    }
+    return names;
   }
 }
 
