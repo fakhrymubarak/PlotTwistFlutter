@@ -46,4 +46,14 @@ class MovieLocalDataSourceImpl implements MovieLocalDataSource {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
+
+  @override
+  Future<void> deleteMovieById(int id) async {
+    final db = await database.database;
+    await db.delete(
+      AppDatabase.moviesTable,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }

@@ -8,4 +8,5 @@ abstract class MovieLocalDataSource {
     required MovieStatus status,
   });
   Future<List<MovieModel>> fetchSavedMovies();
+  Future<void> deleteMovieById(int id);
 }

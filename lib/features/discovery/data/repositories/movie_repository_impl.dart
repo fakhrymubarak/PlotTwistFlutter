@@ -55,4 +55,9 @@ class MovieRepositoryImpl implements MovieRepository {
       status: status,
     );
   }
+
+  @override
+  Future<void> deleteSavedMovie({required int id}) {
+    return localDataSource.deleteMovieById(id);
+  }
 }

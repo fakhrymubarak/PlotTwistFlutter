@@ -8,4 +8,5 @@ abstract class MovieRepository {
     required MovieStatus status,
   });
   Future<List<Movie>> getSavedMovies();
+  Future<void> deleteSavedMovie({required int id});
 }
