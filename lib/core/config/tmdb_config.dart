@@ -6,6 +6,8 @@ class TmdbConfig {
   static const String imageBaseUrl = 'https://image.tmdb.org/t/p/w500';
   static bool get enableNetworkLogging =>
       _parseBool(dotenv.env['TMDB_LOG_NETWORK']);
+  static bool get enableAliceInspector =>
+      _parseBool(dotenv.env['TMDB_ENABLE_ALICE']);
 
   static bool _parseBool(String? value) {
     if (value == null) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plot_twist/app/plot_twist_app.dart';
+import 'package:plot_twist/core/network/network_inspector.dart';
 import 'package:plot_twist/features/discovery/domain/entities/movie.dart';
 import 'package:plot_twist/features/discovery/domain/entities/unseen_movies_page.dart';
 import 'package:plot_twist/features/discovery/domain/repositories/movie_repository.dart';
@@ -31,7 +32,10 @@ void main() {
           status: any(named: 'status'),
         )).thenAnswer((_) async {});
 
-    await tester.pumpWidget(PlotTwistApp(repository: repository));
+    await tester.pumpWidget(PlotTwistApp(
+      repository: repository,
+      networkInspector: NetworkInspector.disabled(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Discover'), findsOneWidget);
@@ -51,7 +55,10 @@ void main() {
           status: any(named: 'status'),
         )).thenAnswer((_) async {});
 
-    await tester.pumpWidget(PlotTwistApp(repository: repository));
+    await tester.pumpWidget(PlotTwistApp(
+      repository: repository,
+      networkInspector: NetworkInspector.disabled(),
+    ));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Saved'));
@@ -73,7 +80,10 @@ void main() {
           status: any(named: 'status'),
         )).thenAnswer((_) async {});
 
-    await tester.pumpWidget(PlotTwistApp(repository: repository));
+    await tester.pumpWidget(PlotTwistApp(
+      repository: repository,
+      networkInspector: NetworkInspector.disabled(),
+    ));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Saved'));

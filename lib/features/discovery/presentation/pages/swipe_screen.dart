@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 
+import '../../../../core/network/network_inspector.dart';
 import '../../domain/entities/movie.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/usecases/get_genres.dart';
@@ -56,6 +57,9 @@ class _SwipeViewState extends State<_SwipeView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('PlotTwist'),
+        actions: [
+          _InspectorAction(),
+        ],
       ),
       body: SafeArea(
         child: BlocBuilder<SwipeBloc, SwipeState>(
@@ -301,6 +305,21 @@ class _ErrorView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _InspectorAction extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final inspector = context.read<NetworkInspector>();
+    if (!inspector.isEnabled) {
+      return const SizedBox.shrink();
+    }
+    return IconButton(
+      onPressed: inspector.showInspector,
+      icon: const Icon(Icons.network_check),
+      tooltip: 'Network Inspector',
     );
   }
 }
