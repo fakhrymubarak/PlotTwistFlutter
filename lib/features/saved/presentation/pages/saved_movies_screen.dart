@@ -322,6 +322,7 @@ class _FilterBar extends StatelessWidget {
           Expanded(
             child: DropdownButtonFormField<int?>(
               value: selectedGenreId,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Genre',
                 border: OutlineInputBorder(),
@@ -330,12 +331,18 @@ class _FilterBar extends StatelessWidget {
               items: [
                 const DropdownMenuItem<int?>(
                   value: null,
-                  child: Text('All genres'),
+                  child: Text(
+                    'All genres',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 ...genres.map(
                   (genre) => DropdownMenuItem<int?>(
                     value: genre.id,
-                    child: Text(genre.name),
+                    child: Text(
+                      genre.name,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],
@@ -346,6 +353,7 @@ class _FilterBar extends StatelessWidget {
           Expanded(
             child: DropdownButtonFormField<SavedSortOption>(
               value: sortOption,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Sort by',
                 border: OutlineInputBorder(),
