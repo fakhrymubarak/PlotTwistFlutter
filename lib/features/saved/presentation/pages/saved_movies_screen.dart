@@ -58,6 +58,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
               return const Center(child: CircularProgressIndicator());
             }
             if (state is SavedMoviesLoaded) {
+              _ensureSelectedGenreAvailable(_availableGenreIds(state.movies));
               final movies = _applyFilters(state.movies);
               return RefreshIndicator(
                 onRefresh: () async {
@@ -67,28 +68,30 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
                 },
                 child: CustomScrollView(
                   slivers: [
-                    SliverToBoxAdapter(child: _FilterBar(
-                      genres: _sortedGenres(),
-                      selectedGenreId: _selectedGenreId,
-                      sortOption: _sortOption,
-                      isSortAscending: _isSortAscending,
-                      onGenreChanged: (value) {
-                        setState(() => _selectedGenreId = value);
-                      },
-                      onSortChanged: (value) {
-                        if (value != null) {
+                    SliverToBoxAdapter(
+                      child: _FilterBar(
+                        genres: _sortedGenres(state.movies),
+                        selectedGenreId: _selectedGenreId,
+                        sortOption: _sortOption,
+                        isSortAscending: _isSortAscending,
+                        onGenreChanged: (value) {
+                          setState(() => _selectedGenreId = value);
+                        },
+                        onSortChanged: (value) {
+                          if (value != null) {
+                            setState(() {
+                              _sortOption = value;
+                              _isSortAscending = _defaultSortAscending(value);
+                            });
+                          }
+                        },
+                        onSortDirectionToggle: () {
                           setState(() {
-                            _sortOption = value;
-                            _isSortAscending = _defaultSortAscending(value);
+                            _isSortAscending = !_isSortAscending;
                           });
-                        }
-                      },
-                      onSortDirectionToggle: () {
-                        setState(() {
-                          _isSortAscending = !_isSortAscending;
-                        });
-                      },
-                    )),
+                        },
+                      ),
+                    ),
                     if (movies.isEmpty)
                       SliverFillRemaining(
                         hasScrollBody: false,
@@ -269,9 +272,25 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
     }
   }
 
-  List<Genre> _sortedGenres() {
-    final genres = _genreMap.entries
-        .map((entry) => Genre(id: entry.key, name: entry.value))
+  Set<int> _availableGenreIds(List<Movie> movies) {
+    return movies.expand((movie) => movie.genreIds).toSet();
+  }
+
+  void _ensureSelectedGenreAvailable(Set<int> availableIds) {
+    final selectedId = _selectedGenreId;
+    if (selectedId != null && !availableIds.contains(selectedId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        setState(() => _selectedGenreId = null);
+      });
+    }
+  }
+
+  List<Genre> _sortedGenres(List<Movie> movies) {
+    final genres = _availableGenreIds(movies)
+        .map((id) => Genre(id: id, name: _genreMap[id] ?? 'Genre $id'))
         .toList();
     genres.sort((a, b) => a.name.compareTo(b.name));
     return genres;
