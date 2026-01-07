@@ -11,10 +11,15 @@ class MovieRemoteDataSourceImpl implements MovieRemoteDataSource {
 
   @override
   Future<List<MovieModel>> discoverMovies({required int page}) async {
+    final apiKey = TmdbConfig.apiKey;
+    if (apiKey.isEmpty) {
+      throw StateError('TMDB_API_KEY is not set.');
+    }
+
     final response = await _dio.get<Map<String, dynamic>>(
       '/discover/movie',
       queryParameters: {
-        'api_key': TmdbConfig.apiKey,
+        'api_key': apiKey,
         'include_adult': false,
         'include_video': false,
         'language': 'en-US',
