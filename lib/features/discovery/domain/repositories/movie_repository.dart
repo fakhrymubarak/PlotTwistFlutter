@@ -1,5 +1,6 @@
 import '../entities/movie.dart';
 import '../entities/unseen_movies_page.dart';
+import '../entities/genre.dart';
 
 abstract class MovieRepository {
   Future<UnseenMoviesPage> getUnseenMovies({required int page});
@@ -9,4 +10,5 @@ abstract class MovieRepository {
   });
   Future<List<Movie>> getSavedMovies();
   Future<void> deleteSavedMovie({required int id});
+  Future<List<Genre>> getGenres();
 }

@@ -1,4 +1,5 @@
 import '../../domain/entities/movie.dart';
+import '../../domain/entities/genre.dart';
 import '../../domain/entities/unseen_movies_page.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../datasources/movie_local_data_source.dart';
@@ -13,6 +14,7 @@ class MovieRepositoryImpl implements MovieRepository {
 
   final MovieRemoteDataSource remoteDataSource;
   final MovieLocalDataSource localDataSource;
+  List<Genre>? _cachedGenres;
 
   @override
   Future<UnseenMoviesPage> getUnseenMovies({required int page}) async {
@@ -59,5 +61,16 @@ class MovieRepositoryImpl implements MovieRepository {
   @override
   Future<void> deleteSavedMovie({required int id}) {
     return localDataSource.deleteMovieById(id);
+  }
+
+  @override
+  Future<List<Genre>> getGenres() async {
+    final cached = _cachedGenres;
+    if (cached != null) {
+      return cached;
+    }
+    final genres = await remoteDataSource.fetchGenres();
+    _cachedGenres = genres;
+    return genres;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/config/tmdb_config.dart';
+import '../models/genre_model.dart';
 import '../models/movie_model.dart';
 import 'movie_remote_data_source.dart';
 
@@ -41,6 +42,37 @@ class MovieRemoteDataSourceImpl implements MovieRemoteDataSource {
     return results
         .whereType<Map<String, dynamic>>()
         .map(MovieModel.fromJson)
+        .toList();
+  }
+
+  @override
+  Future<List<GenreModel>> fetchGenres() async {
+    final apiKey = TmdbConfig.apiKey;
+    if (apiKey.isEmpty) {
+      throw StateError('TMDB_API_KEY is not set.');
+    }
+
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/genre/movie/list',
+      queryParameters: {
+        'api_key': apiKey,
+        'language': 'en-US',
+      },
+    );
+
+    final data = response.data;
+    if (data == null) {
+      return [];
+    }
+
+    final results = data['genres'];
+    if (results is! List) {
+      return [];
+    }
+
+    return results
+        .whereType<Map<String, dynamic>>()
+        .map(GenreModel.fromJson)
         .toList();
   }
 }

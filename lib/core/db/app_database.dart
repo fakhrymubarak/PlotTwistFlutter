@@ -6,7 +6,7 @@ class AppDatabase {
   AppDatabase({Database? database}) : _database = database;
 
   static const String databaseName = 'plottwist.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
   static const String moviesTable = 'movies';
 
   Database? _database;
@@ -28,6 +28,7 @@ class AppDatabase {
       dbPath,
       version: databaseVersion,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -38,9 +39,23 @@ class AppDatabase {
         title TEXT,
         poster_path TEXT,
         overview TEXT,
+        vote_average REAL,
+        vote_count INTEGER,
+        genre_ids TEXT,
+        release_date TEXT,
         status TEXT,
         interacted_at INTEGER
       )
     ''');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE $moviesTable ADD COLUMN vote_average REAL');
+      await db.execute('ALTER TABLE $moviesTable ADD COLUMN vote_count INTEGER');
+      await db.execute('ALTER TABLE $moviesTable ADD COLUMN genre_ids TEXT');
+      await db
+          .execute('ALTER TABLE $moviesTable ADD COLUMN release_date TEXT');
+    }
   }
 }
