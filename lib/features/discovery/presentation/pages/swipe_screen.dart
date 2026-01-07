@@ -79,12 +79,21 @@ class _SwipeViewState extends State<_SwipeView> {
               );
             }
             if (state is SwipeLoaded) {
+              if (state.movies.isEmpty) {
+                return _EmptyView(
+                  onReload: () => context
+                      .read<SwipeBloc>()
+                      .add(const LoadMoviesRequested(page: 1)),
+                );
+              }
               return Column(
                 children: [
                   Expanded(
                     child: CardSwiper(
                       controller: _controller,
                       cardsCount: state.movies.length,
+                      numberOfCardsDisplayed:
+                          state.movies.length == 1 ? 1 : 2,
                       cardBuilder: (context, index, percentX, percentY) {
                         if (index >= state.movies.length) {
                           return const SizedBox.shrink();
