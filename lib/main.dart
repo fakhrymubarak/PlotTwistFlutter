@@ -6,6 +6,7 @@ import 'core/config/tmdb_config.dart';
 import 'core/db/app_database.dart';
 import 'core/network/dio_client.dart';
 import 'core/network/network_inspector.dart';
+import 'core/notifications/inspector_notification_service.dart';
 import 'features/discovery/data/datasources/movie_local_data_source_impl.dart';
 import 'features/discovery/data/datasources/movie_remote_data_source_impl.dart';
 import 'features/discovery/data/repositories/movie_repository_impl.dart';
@@ -17,6 +18,10 @@ Future<void> main() async {
   final networkInspector = TmdbConfig.enableAliceInspector
       ? NetworkInspector.enabled()
       : NetworkInspector.disabled();
+  final inspectorNotificationService = InspectorNotificationService();
+  await inspectorNotificationService.initialize(
+    inspector: networkInspector,
+  );
   final dio = DioClient().instance;
   networkInspector.attachToDio(dio);
   final database = AppDatabase();
