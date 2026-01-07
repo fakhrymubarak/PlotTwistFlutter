@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/tmdb_config.dart';
-import '../../../../core/network/network_inspector.dart';
 import '../../../discovery/domain/entities/genre.dart';
 import '../../../discovery/domain/entities/movie.dart';
 import '../../../discovery/domain/repositories/movie_repository.dart';
@@ -50,9 +49,6 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My PlotTwists'),
-        actions: [
-          _InspectorAction(),
-        ],
       ),
       body: SafeArea(
         child: BlocBuilder<SavedMoviesBloc, SavedMoviesState>(
@@ -374,21 +370,6 @@ class _FilterBar extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _InspectorAction extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final inspector = context.read<NetworkInspector>();
-    if (!inspector.isEnabled) {
-      return const SizedBox.shrink();
-    }
-    return IconButton(
-      onPressed: inspector.showInspector,
-      icon: const Icon(Icons.network_check),
-      tooltip: 'Network Inspector',
     );
   }
 }
