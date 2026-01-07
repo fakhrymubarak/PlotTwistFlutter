@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/discovery/presentation/pages/swipe_screen.dart';
 import '../features/discovery/domain/repositories/movie_repository.dart';
+import '../features/discovery/domain/usecases/delete_saved_movie.dart';
 import '../features/discovery/domain/usecases/get_saved_movies.dart';
 import '../features/saved/presentation/pages/saved_movies_screen.dart';
 import '../features/saved/presentation/bloc/saved_movies_bloc.dart';
@@ -31,6 +32,7 @@ class _HomeShellState extends State<HomeShell> {
     final repository = context.read<MovieRepository>();
     _savedMoviesBloc = SavedMoviesBloc(
       getSavedMovies: GetSavedMovies(repository),
+      deleteSavedMovie: DeleteSavedMovie(repository),
     )..add(const LoadSavedMoviesRequested());
   }
 

@@ -49,28 +49,51 @@ class _SavedMoviesView extends StatelessWidget {
                         ? null
                         : '${TmdbConfig.imageBaseUrl}$posterPath';
 
-                    return ListTile(
-                      tileColor: const Color(0xFFF7F7F7),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                    return Dismissible(
+                      key: ValueKey(movie.id),
+                      direction: DismissDirection.endToStart,
+                      confirmDismiss: (_) =>
+                          _confirmDelete(context, movie.title),
+                      onDismissed: (_) {
+                        context
+                            .read<SavedMoviesBloc>()
+                            .add(DeleteSavedMovieRequested(id: movie.id));
+                      },
+                      background: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE05656),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.white,
+                        ),
                       ),
-                      leading: posterUrl == null
-                          ? const Icon(Icons.local_movies)
-                          : ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: CachedNetworkImage(
-                                imageUrl: posterUrl,
-                                width: 48,
-                                fit: BoxFit.cover,
+                      child: ListTile(
+                        tileColor: const Color(0xFFF7F7F7),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        leading: posterUrl == null
+                            ? const Icon(Icons.local_movies)
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: CachedNetworkImage(
+                                  imageUrl: posterUrl,
+                                  width: 48,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                            ),
-                      title: Text(movie.title),
-                      subtitle: Text(
-                        movie.overview.isEmpty
-                            ? 'Saved for later'
-                            : movie.overview,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        title: Text(movie.title),
+                        subtitle: Text(
+                          movie.overview.isEmpty
+                              ? 'Saved for later'
+                              : movie.overview,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     );
                   },
@@ -105,5 +128,28 @@ class _SavedMoviesView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<bool> _confirmDelete(BuildContext context, String title) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Remove saved movie?'),
+          content: Text('Delete \"$title\" from your saved list?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+    return result ?? false;
   }
 }
