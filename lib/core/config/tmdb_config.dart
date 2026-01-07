@@ -4,4 +4,13 @@ class TmdbConfig {
   static String get apiKey => dotenv.env['TMDB_API_KEY'] ?? '';
   static const String baseUrl = 'https://api.themoviedb.org/3';
   static const String imageBaseUrl = 'https://image.tmdb.org/t/p/w500';
+  static bool get enableNetworkLogging =>
+      _parseBool(dotenv.env['TMDB_LOG_NETWORK']);
+
+  static bool _parseBool(String? value) {
+    if (value == null) {
+      return false;
+    }
+    return value.toLowerCase() == 'true';
+  }
 }
