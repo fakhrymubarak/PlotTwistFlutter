@@ -90,7 +90,7 @@ void main() {
   );
 
   blocTest<SwipeBloc, SwipeState>(
-    'removes swiped movie from list on swipe left',
+    'does not emit states on swipe left',
     build: () {
       when(() => saveMovieInteraction(
             movie: any(named: 'movie'),
@@ -106,14 +106,13 @@ void main() {
       nextPage: 2,
     ),
     act: (bloc) => bloc.add(const SwipeLeft(movie: movie)),
-    expect: () => const [
-      SwipeLoaded(
-        movies: [
-          Movie(id: 2, title: 'Next', posterPath: '/next.jpg', overview: ''),
-        ],
-        nextPage: 2,
-      ),
-    ],
+    expect: () => const <SwipeState>[],
+    verify: (_) {
+      verify(() => saveMovieInteraction(
+            movie: movie,
+            status: MovieStatus.discarded,
+          )).called(1);
+    },
   );
 
   blocTest<SwipeBloc, SwipeState>(

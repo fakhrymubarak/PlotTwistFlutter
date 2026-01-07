@@ -71,7 +71,6 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   }
 
   Future<void> _onSwipeRight(SwipeRight event, Emitter<SwipeState> emit) async {
-    _removeSwipedMovie(event.movie, emit);
     unawaited(_saveMovieInteraction(
       movie: event.movie,
       status: MovieStatus.saved,
@@ -79,23 +78,9 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   }
 
   Future<void> _onSwipeLeft(SwipeLeft event, Emitter<SwipeState> emit) async {
-    _removeSwipedMovie(event.movie, emit);
     unawaited(_saveMovieInteraction(
       movie: event.movie,
       status: MovieStatus.discarded,
     ));
-  }
-
-  void _removeSwipedMovie(Movie movie, Emitter<SwipeState> emit) {
-    final currentState = state;
-    if (currentState is SwipeLoaded) {
-      final updated = List<Movie>.from(currentState.movies)
-        ..remove(movie);
-      if (updated.isEmpty) {
-        emit(const SwipeEmpty());
-      } else {
-        emit(SwipeLoaded(movies: updated, nextPage: currentState.nextPage));
-      }
-    }
   }
 }
