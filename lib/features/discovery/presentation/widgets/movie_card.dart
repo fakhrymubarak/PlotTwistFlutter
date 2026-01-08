@@ -20,6 +20,8 @@ class MovieCard extends StatelessWidget {
     final posterUrl = posterPath == null
         ? null
         : '${TmdbConfig.imageBaseUrl}$posterPath';
+    final year = _yearForMovie(movie.releaseDate);
+    final title = _titleWithYear(movie.title, year);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -62,7 +64,7 @@ class MovieCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      movie.title,
+                      title,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
@@ -102,6 +104,20 @@ class MovieCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  int _yearForMovie(String? releaseDate) {
+    if (releaseDate == null || releaseDate.isEmpty) {
+      return 0;
+    }
+    return int.tryParse(releaseDate.split('-').first) ?? 0;
+  }
+
+  String _titleWithYear(String title, int year) {
+    if (year <= 0) {
+      return title;
+    }
+    return '$title - $year';
   }
 }
 
