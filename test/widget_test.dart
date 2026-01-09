@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plot_twist/app/plot_twist_app.dart';
 import 'package:plot_twist/core/network/network_inspector.dart';
@@ -20,6 +21,14 @@ void main() {
     registerFallbackValue(MovieStatus.saved);
   });
 
+  setUp(() {
+    Get.testMode = true;
+  });
+
+  tearDown(() {
+    Get.reset();
+  });
+
   testWidgets('renders the app shell', (WidgetTester tester) async {
     final repository = MockMovieRepository();
     when(() => repository.getUnseenMovies(page: any(named: 'page')))
@@ -32,10 +41,10 @@ void main() {
           status: any(named: 'status'),
         )).thenAnswer((_) async {});
 
-    await tester.pumpWidget(PlotTwistApp(
-      repository: repository,
-      networkInspector: NetworkInspector.disabled(),
-    ));
+    Get.put<MovieRepository>(repository);
+    Get.put<NetworkInspector>(NetworkInspector.disabled());
+
+    await tester.pumpWidget(const PlotTwistApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Discover'), findsOneWidget);
@@ -55,10 +64,10 @@ void main() {
           status: any(named: 'status'),
         )).thenAnswer((_) async {});
 
-    await tester.pumpWidget(PlotTwistApp(
-      repository: repository,
-      networkInspector: NetworkInspector.disabled(),
-    ));
+    Get.put<MovieRepository>(repository);
+    Get.put<NetworkInspector>(NetworkInspector.disabled());
+
+    await tester.pumpWidget(const PlotTwistApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Saved'));
@@ -80,10 +89,10 @@ void main() {
           status: any(named: 'status'),
         )).thenAnswer((_) async {});
 
-    await tester.pumpWidget(PlotTwistApp(
-      repository: repository,
-      networkInspector: NetworkInspector.disabled(),
-    ));
+    Get.put<MovieRepository>(repository);
+    Get.put<NetworkInspector>(NetworkInspector.disabled());
+
+    await tester.pumpWidget(const PlotTwistApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Saved'));

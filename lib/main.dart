@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:get/get.dart';
 
 import 'app/plot_twist_app.dart';
 import 'core/config/tmdb_config.dart';
@@ -10,6 +11,7 @@ import 'core/notifications/inspector_notification_service.dart';
 import 'features/discovery/data/datasources/movie_local_data_source_impl.dart';
 import 'features/discovery/data/datasources/movie_remote_data_source_impl.dart';
 import 'features/discovery/data/repositories/movie_repository_impl.dart';
+import 'features/discovery/domain/repositories/movie_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,8 +34,8 @@ Future<void> main() async {
     localDataSource: localDataSource,
   );
 
-  runApp(PlotTwistApp(
-    repository: repository,
-    networkInspector: networkInspector,
-  ));
+  Get.put<MovieRepository>(repository, permanent: true);
+  Get.put<NetworkInspector>(networkInspector, permanent: true);
+
+  runApp(const PlotTwistApp());
 }

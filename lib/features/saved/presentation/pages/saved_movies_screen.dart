@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/config/tmdb_config.dart';
 import '../../../discovery/domain/entities/genre.dart';
@@ -12,11 +13,16 @@ import '../bloc/saved_movies_event.dart';
 import '../bloc/saved_movies_state.dart';
 
 class SavedMoviesScreen extends StatelessWidget {
-  const SavedMoviesScreen({super.key});
+  const SavedMoviesScreen({
+    super.key,
+    required this.bloc,
+  });
+
+  final SavedMoviesBloc bloc;
 
   @override
   Widget build(BuildContext context) {
-    return const _SavedMoviesView();
+    return _SavedMoviesView(bloc: bloc);
   }
 }
 
@@ -27,7 +33,9 @@ enum SavedSortOption {
 }
 
 class _SavedMoviesView extends StatefulWidget {
-  const _SavedMoviesView();
+  const _SavedMoviesView({required this.bloc});
+
+  final SavedMoviesBloc bloc;
 
   @override
   State<_SavedMoviesView> createState() => _SavedMoviesViewState();
@@ -44,7 +52,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
   @override
   Widget build(BuildContext context) {
     if (!_loadingGenres && !_hasLoadedGenres) {
-      _loadGenres(context);
+      _loadGenres();
     }
 
     return Scaffold(
@@ -53,6 +61,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
       ),
       body: SafeArea(
         child: BlocBuilder<SavedMoviesBloc, SavedMoviesState>(
+          bloc: widget.bloc,
           builder: (context, state) {
             if (state is SavedMoviesLoading) {
               return const Center(child: CircularProgressIndicator());
@@ -62,9 +71,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
               final movies = _applyFilters(state.movies);
               return RefreshIndicator(
                 onRefresh: () async {
-                  context
-                      .read<SavedMoviesBloc>()
-                      .add(const LoadSavedMoviesRequested());
+                  widget.bloc.add(const LoadSavedMoviesRequested());
                 },
                 child: CustomScrollView(
                   slivers: [
@@ -123,10 +130,9 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
                                   confirmDismiss: (_) =>
                                       _confirmDelete(context, movie.title),
                                   onDismissed: (_) {
-                                    context.read<SavedMoviesBloc>().add(
-                                          DeleteSavedMovieRequested(
-                                              id: movie.id),
-                                        );
+                                    widget.bloc.add(
+                                      DeleteSavedMovieRequested(id: movie.id),
+                                    );
                                   },
                                   background: Container(
                                     decoration: BoxDecoration(
@@ -200,9 +206,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
             }
             return RefreshIndicator(
               onRefresh: () async {
-                context
-                    .read<SavedMoviesBloc>()
-                    .add(const LoadSavedMoviesRequested());
+                widget.bloc.add(const LoadSavedMoviesRequested());
               },
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -251,10 +255,10 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
     return result ?? false;
   }
 
-  Future<void> _loadGenres(BuildContext context) async {
+  Future<void> _loadGenres() async {
     _loadingGenres = true;
     try {
-      final repository = context.read<MovieRepository>();
+      final repository = Get.find<MovieRepository>();
       final genres = await GetGenres(repository)();
       if (!mounted) {
         return;

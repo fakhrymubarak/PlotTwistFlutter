@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 
 import '../features/discovery/presentation/pages/swipe_screen.dart';
 import '../features/discovery/domain/repositories/movie_repository.dart';
@@ -21,15 +21,10 @@ class _HomeShellState extends State<HomeShell> {
 
   late final SavedMoviesBloc _savedMoviesBloc;
 
-  final List<Widget> _screens = const [
-    SwipeScreen(),
-    SavedMoviesScreen(),
-  ];
-
   @override
   void initState() {
     super.initState();
-    final repository = context.read<MovieRepository>();
+    final repository = Get.find<MovieRepository>();
     _savedMoviesBloc = SavedMoviesBloc(
       getSavedMovies: GetSavedMovies(repository),
       deleteSavedMovie: DeleteSavedMovie(repository),
@@ -44,27 +39,27 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _savedMoviesBloc,
-      child: Scaffold(
-        body: IndexedStack(
-          index: _index,
-          children: _screens,
-        ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _index,
-          onTap: _onTabSelected,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.swipe),
-              label: 'Discover',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.bookmark),
-              label: 'Saved',
-            ),
-          ],
-        ),
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          const SwipeScreen(),
+          SavedMoviesScreen(bloc: _savedMoviesBloc),
+        ],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _index,
+        onTap: _onTabSelected,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.swipe),
+            label: 'Discover',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.bookmark),
+            label: 'Saved',
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
+import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../domain/entities/movie.dart';
@@ -13,45 +14,41 @@ import '../bloc/swipe_event.dart';
 import '../bloc/swipe_state.dart';
 import '../widgets/movie_card.dart';
 
-class SwipeScreen extends StatelessWidget {
+class SwipeScreen extends StatefulWidget {
   const SwipeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final repository = context.read<MovieRepository>();
-    return BlocProvider(
-      create: (_) => SwipeBloc(
-        getUnseenMovies: GetUnseenMovies(repository),
-        saveMovieInteraction: SaveMovieInteraction(repository),
-      )..add(const LoadMoviesRequested(page: 1)),
-      child: const _SwipeView(),
-    );
-  }
+  State<SwipeScreen> createState() => _SwipeScreenState();
 }
 
-class _SwipeView extends StatefulWidget {
-  const _SwipeView();
-
-  @override
-  State<_SwipeView> createState() => _SwipeViewState();
-}
-
-class _SwipeViewState extends State<_SwipeView> {
+class _SwipeScreenState extends State<SwipeScreen> {
   final CardSwiperController _controller = CardSwiperController();
   final Map<int, String> _genreMap = {};
   bool _loadingGenres = false;
   bool _hasLoadedGenres = false;
+  late final SwipeBloc _bloc;
+
+  @override
+  void initState() {
+    super.initState();
+    final repository = Get.find<MovieRepository>();
+    _bloc = SwipeBloc(
+      getUnseenMovies: GetUnseenMovies(repository),
+      saveMovieInteraction: SaveMovieInteraction(repository),
+    )..add(const LoadMoviesRequested(page: 1));
+  }
 
   @override
   void dispose() {
     _controller.dispose();
+    _bloc.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     if (!_loadingGenres && !_hasLoadedGenres) {
-      _loadGenres(context);
+      _loadGenres();
     }
 
     return Scaffold(
@@ -60,6 +57,7 @@ class _SwipeViewState extends State<_SwipeView> {
       ),
       body: SafeArea(
         child: BlocBuilder<SwipeBloc, SwipeState>(
+          bloc: _bloc,
           builder: (context, state) {
             if (state is SwipeLoading) {
               return const Center(child: _SwipeLoadingPlaceholder());
@@ -67,24 +65,18 @@ class _SwipeViewState extends State<_SwipeView> {
             if (state is SwipeError) {
               return _ErrorView(
                 message: state.message,
-                onRetry: () => context
-                    .read<SwipeBloc>()
-                    .add(const LoadMoviesRequested(page: 1)),
+                onRetry: () => _bloc.add(const LoadMoviesRequested(page: 1)),
               );
             }
             if (state is SwipeEmpty) {
               return _EmptyView(
-                onReload: () => context
-                    .read<SwipeBloc>()
-                    .add(const LoadMoviesRequested(page: 1)),
+                onReload: () => _bloc.add(const LoadMoviesRequested(page: 1)),
               );
             }
             if (state is SwipeLoaded) {
               if (state.movies.isEmpty) {
                 return _EmptyView(
-                  onReload: () => context
-                      .read<SwipeBloc>()
-                      .add(const LoadMoviesRequested(page: 1)),
+                  onReload: () => _bloc.add(const LoadMoviesRequested(page: 1)),
                 );
               }
               return Column(
@@ -115,9 +107,7 @@ class _SwipeViewState extends State<_SwipeView> {
                         );
                         if (currentIndex != null &&
                             state.movies.length - currentIndex <= 2) {
-                          context.read<SwipeBloc>().add(
-                                LoadMoreRequested(page: state.nextPage),
-                              );
+                          _bloc.add(LoadMoreRequested(page: state.nextPage));
                         }
                         return true;
                       },
@@ -165,16 +155,16 @@ class _SwipeViewState extends State<_SwipeView> {
     }
     final movie = movies[previousIndex];
     if (direction == CardSwiperDirection.right) {
-      context.read<SwipeBloc>().add(SwipeRight(movie: movie));
+      _bloc.add(SwipeRight(movie: movie));
     } else if (direction == CardSwiperDirection.left) {
-      context.read<SwipeBloc>().add(SwipeLeft(movie: movie));
+      _bloc.add(SwipeLeft(movie: movie));
     }
   }
 
-  Future<void> _loadGenres(BuildContext context) async {
+  Future<void> _loadGenres() async {
     _loadingGenres = true;
     try {
-      final repository = context.read<MovieRepository>();
+      final repository = Get.find<MovieRepository>();
       final genres = await GetGenres(repository)();
       if (!mounted) {
         return;
