@@ -45,5 +45,19 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Deep link URL scheme for TMDB auth callback -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.plottwist.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>plottwist</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

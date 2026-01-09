@@ -17,6 +17,20 @@ class DioClient {
         receiveTimeout: const Duration(seconds: 10),
       ),
     );
+
+    // Add Bearer token for all requests
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final token = TmdbConfig.readAccessToken;
+          if (token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          handler.next(options);
+        },
+      ),
+    );
+
     if (TmdbConfig.enableNetworkLogging) {
       dio.interceptors.add(
         LogInterceptor(

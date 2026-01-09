@@ -4,11 +4,14 @@ import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plot_twist/app/plot_twist_app.dart';
 import 'package:plot_twist/core/network/network_inspector.dart';
+import 'package:plot_twist/features/auth/domain/repositories/auth_repository.dart';
 import 'package:plot_twist/features/discovery/domain/entities/movie.dart';
 import 'package:plot_twist/features/discovery/domain/entities/unseen_movies_page.dart';
 import 'package:plot_twist/features/discovery/domain/repositories/movie_repository.dart';
 
 class MockMovieRepository extends Mock implements MovieRepository {}
+
+class MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
   setUpAll(() {
@@ -25,8 +28,22 @@ void main() {
     Get.reset();
   });
 
+  /// Helper to register common mocks for tests that need authenticated state.
+  void registerAuthenticatedMocks(MockAuthRepository authRepository) {
+    when(() => authRepository.isLoggedIn()).thenAnswer((_) async => true);
+    when(() => authRepository.getAccountId()).thenAnswer((_) async => 123);
+    when(
+      () => authRepository.getSessionId(),
+    ).thenAnswer((_) async => 'test_session');
+    when(
+      () => authRepository.getPendingRequestToken(),
+    ).thenAnswer((_) async => null);
+  }
+
   testWidgets('renders the app shell', (WidgetTester tester) async {
     final repository = MockMovieRepository();
+    final authRepository = MockAuthRepository();
+    registerAuthenticatedMocks(authRepository);
     when(
       () => repository.getUnseenMovies(page: any(named: 'page')),
     ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
@@ -48,6 +65,7 @@ void main() {
       () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
 
+    Get.put<AuthRepository>(authRepository);
     Get.put<MovieRepository>(repository);
     Get.put<NetworkInspector>(NetworkInspector.disabled());
 
@@ -63,6 +81,8 @@ void main() {
     WidgetTester tester,
   ) async {
     final repository = MockMovieRepository();
+    final authRepository = MockAuthRepository();
+    registerAuthenticatedMocks(authRepository);
     when(
       () => repository.getUnseenMovies(page: any(named: 'page')),
     ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
@@ -84,6 +104,7 @@ void main() {
       () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
 
+    Get.put<AuthRepository>(authRepository);
     Get.put<MovieRepository>(repository);
     Get.put<NetworkInspector>(NetworkInspector.disabled());
 
@@ -104,6 +125,8 @@ void main() {
     WidgetTester tester,
   ) async {
     final repository = MockMovieRepository();
+    final authRepository = MockAuthRepository();
+    registerAuthenticatedMocks(authRepository);
     when(
       () => repository.getUnseenMovies(page: any(named: 'page')),
     ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
@@ -125,6 +148,7 @@ void main() {
       () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
 
+    Get.put<AuthRepository>(authRepository);
     Get.put<MovieRepository>(repository);
     Get.put<NetworkInspector>(NetworkInspector.disabled());
 
