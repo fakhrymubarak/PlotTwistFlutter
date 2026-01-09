@@ -135,6 +135,7 @@ class _WatchedMoviesViewState extends State<_WatchedMoviesView> {
                                     MarkMovieAsSavedRequested(movie: movie),
                                   );
                                 },
+                                background: const SizedBox.shrink(),
                                 secondaryBackground: const _SwipeBackground(
                                   color: Color(0xFF4C8CF5),
                                   icon: Icons.undo,
