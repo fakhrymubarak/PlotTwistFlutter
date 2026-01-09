@@ -9,6 +9,7 @@ import 'core/network/network_inspector.dart';
 import 'core/notifications/inspector_notification_service.dart';
 import 'features/auth/di/auth_di.dart';
 import 'features/discovery/di/discovery_di.dart';
+import 'features/profile/di/profile_di.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,7 @@ Future<void> main() async {
   registerCoreDependencies(networkInspector: networkInspector);
   registerAuthDependencies(dio: dio);
   registerDiscoveryDependencies(networkInspector: networkInspector, dio: dio);
+  registerProfileDependencies(dio: dio);
 
   runApp(const PlotTwistApp());
 }

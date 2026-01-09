@@ -1,3 +1,4 @@
+import '../../../../core/db/app_database.dart';
 import '../datasources/auth_local_data_source.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -7,11 +8,14 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
     required AuthRemoteDataSource remoteDataSource,
     required AuthLocalDataSource localDataSource,
+    required AppDatabase database,
   }) : _remoteDataSource = remoteDataSource,
-       _localDataSource = localDataSource;
+       _localDataSource = localDataSource,
+       _database = database;
 
   final AuthRemoteDataSource _remoteDataSource;
   final AuthLocalDataSource _localDataSource;
+  final AppDatabase _database;
 
   @override
   Future<String> startAuth() async {
@@ -42,6 +46,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
     }
     await _localDataSource.clearSession();
+    await _database.clearAllData();
   }
 
   @override

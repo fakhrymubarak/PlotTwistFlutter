@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
+import '../../../core/db/app_database.dart';
 import '../data/datasources/auth_local_data_source.dart';
 import '../data/datasources/auth_remote_data_source.dart';
 import '../data/repositories/auth_repository_impl.dart';
@@ -36,6 +37,7 @@ void registerAuthDependencies({required Dio dio}) {
       AuthRepositoryImpl(
         remoteDataSource: Get.find<AuthRemoteDataSource>(),
         localDataSource: Get.find<AuthLocalDataSource>(),
+        database: Get.find<AppDatabase>(),
       ),
       permanent: true,
     );

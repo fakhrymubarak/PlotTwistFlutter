@@ -19,7 +19,7 @@ void registerDiscoveryDependencies({
     return;
   }
 
-  final database = AppDatabase();
+  final database = Get.find<AppDatabase>();
   final remoteDataSource = MovieRemoteDataSourceImpl(dio);
   final localDataSource = MovieLocalDataSourceImpl(database);
   final watchlistRemoteDataSource = WatchlistRemoteDataSourceImpl(dio);

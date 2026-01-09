@@ -106,4 +106,16 @@ class AppDatabase {
       )
     ''');
   }
+
+  Future<void> clearAllData() async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.delete(savedMoviesTable);
+      await txn.delete(watchedMoviesTable);
+      await txn.delete(discardedMoviesTable);
+      await txn.delete(watchlistSyncTable);
+      await txn.delete(genresTable);
+      await txn.delete(moviesTable);
+    });
+  }
 }

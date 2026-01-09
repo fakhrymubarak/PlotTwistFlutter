@@ -14,6 +14,7 @@ import '../bloc/swipe_bloc.dart';
 import '../bloc/swipe_event.dart';
 import '../bloc/swipe_state.dart';
 import '../widgets/movie_card.dart';
+import '../../../profile/presentation/pages/profile_screen.dart';
 
 class SwipeScreen extends StatefulWidget {
   const SwipeScreen({super.key});
@@ -54,7 +55,20 @@ class _SwipeScreenState extends State<SwipeScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PlotTwist')),
+      appBar: AppBar(
+        title: const Text('PlotTwist'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.account_circle_outlined),
+            tooltip: 'Profile',
+            onPressed: () {
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: BlocBuilder<SwipeBloc, SwipeState>(
           bloc: _bloc,
