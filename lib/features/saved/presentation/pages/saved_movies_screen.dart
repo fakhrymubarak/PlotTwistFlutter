@@ -218,13 +218,40 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 children: [
                   const SizedBox(height: 120),
-                  if (state is SavedMoviesError)
-                    Text(state.message, textAlign: TextAlign.center)
-                  else
-                    const Text(
-                      'No saved movies yet.',
-                      textAlign: TextAlign.center,
+                  Center(
+                    child: Icon(
+                      state is SavedMoviesError
+                          ? Icons.error_outline
+                          : Icons.bookmark_border,
+                      size: 64,
+                      color: Colors.black54,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    state is SavedMoviesError
+                        ? 'Unable to load saved movies'
+                        : 'No saved movies yet',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    state is SavedMoviesError
+                        ? state.message
+                        : 'Swipe right on Discover to save movies for later.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 16),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () =>
+                          widget.bloc.add(const LoadSavedMoviesRequested()),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Reload'),
+                    ),
+                  ),
                 ],
               ),
             );

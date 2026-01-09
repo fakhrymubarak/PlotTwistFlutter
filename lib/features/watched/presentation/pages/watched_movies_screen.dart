@@ -194,13 +194,40 @@ class _WatchedMoviesViewState extends State<_WatchedMoviesView> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 children: [
                   const SizedBox(height: 120),
-                  if (state is WatchedMoviesError)
-                    Text(state.message, textAlign: TextAlign.center)
-                  else
-                    const Text(
-                      'No watched movies yet.',
-                      textAlign: TextAlign.center,
+                  Center(
+                    child: Icon(
+                      state is WatchedMoviesError
+                          ? Icons.error_outline
+                          : Icons.visibility_off,
+                      size: 64,
+                      color: Colors.black54,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    state is WatchedMoviesError
+                        ? 'Unable to load watched movies'
+                        : 'No watched movies yet',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    state is WatchedMoviesError
+                        ? state.message
+                        : 'Swipe right in Saved to move movies here.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 16),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () =>
+                          widget.bloc.add(const LoadWatchedMoviesRequested()),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Reload'),
+                    ),
+                  ),
                 ],
               ),
             );
