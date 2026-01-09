@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v flutter >/dev/null 2>&1; then
+  echo "flutter not found; skipping pre-push checks."
+  exit 0
+fi
+
+echo "Running flutter test..."
+flutter test
