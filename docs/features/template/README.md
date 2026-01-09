@@ -29,6 +29,9 @@
 - Domain: `<use cases/entities>`
 - Data: `<repositories/datasources>`
 
+## Dependencies
+- `<new packages/plugins>`
+
 ## State management
 - `<state ownership and updates>`
 
@@ -37,6 +40,9 @@
 
 ## Performance considerations
 - `<caching, pagination, throttling>`
+
+## Security/Privacy
+- `<data handling/permissions>`
 
 ## Analytics/telemetry
 - `<events>`
