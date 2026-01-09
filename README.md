@@ -1,16 +1,50 @@
-# plot_twist
+# PlotTwist
 
-Movie app like tinder.
+Swipe-to-discover movies with TMDB, save favorites, and filter/sort your list.
 
-## Getting Started
+## Tech Stack
 
-This project is a starting point for a Flutter application.
+- Flutter + Dart
+- BLoC for state management
+- Dio for networking
+- SQLite via `sqflite`
+- TMDB API
 
-A few resources to get you started if this is your first Flutter project:
+## Setup
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+1) Install Flutter (see https://docs.flutter.dev/get-started/install).
+2) Copy the env template and add your TMDB key:
+```
+cp .env.example .env
+```
+3) Set `TMDB_API_KEY` in `.env`.  
+Optional: `TMDB_ENABLE_ALICE=true` to enable the in-app network inspector.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Run
+
+```
+flutter pub get
+flutter run
+```
+
+## Tests
+
+```
+flutter test
+```
+
+## Git Hooks
+
+Hooks live in `.githooks`. Configure Git to use them:
+
+```
+git config core.hooksPath .githooks
+```
+
+Pre-commit runs formatting + analyze. Pre-push runs tests.
+
+## Notes
+
+- `.env` is gitignored. Keep `.env.example` updated.
+- When `TMDB_ENABLE_ALICE=true`, the app shows a persistent notification that
+  opens the Alice inspector.
