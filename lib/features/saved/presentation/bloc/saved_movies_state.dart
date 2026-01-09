@@ -22,6 +22,16 @@ final class SavedMoviesLoaded extends SavedMoviesState {
   List<Object?> get props => [movies];
 }
 
+final class SavedMoviesNotice extends SavedMoviesState {
+  const SavedMoviesNotice({required this.movies, required this.message});
+
+  final List<Movie> movies;
+  final String message;
+
+  @override
+  List<Object?> get props => [movies, message];
+}
+
 final class SavedMoviesEmpty extends SavedMoviesState {
   const SavedMoviesEmpty();
 }

@@ -23,16 +23,20 @@ void main() {
       overview: '',
     );
 
-    when(() => repository.saveMovieInteraction(
-          movie: movie,
-          status: MovieStatus.saved,
-        )).thenAnswer((_) async {});
+    when(
+      () => repository.saveMovieInteraction(
+        movie: movie,
+        status: MovieStatus.saved,
+      ),
+    ).thenAnswer((_) async {});
 
     await usecase(movie: movie, status: MovieStatus.saved);
 
-    verify(() => repository.saveMovieInteraction(
-          movie: movie,
-          status: MovieStatus.saved,
-        )).called(1);
+    verify(
+      () => repository.saveMovieInteraction(
+        movie: movie,
+        status: MovieStatus.saved,
+      ),
+    ).called(1);
   });
 }

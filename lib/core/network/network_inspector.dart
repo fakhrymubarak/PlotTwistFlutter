@@ -9,10 +9,10 @@ class NetworkInspector {
     required GlobalKey<NavigatorState> navigatorKey,
     Alice? alice,
     AliceDioAdapter? adapter,
-  })  : _enabled = enabled,
-        _navigatorKey = navigatorKey,
-        _alice = alice,
-        _adapter = adapter;
+  }) : _enabled = enabled,
+       _navigatorKey = navigatorKey,
+       _alice = alice,
+       _adapter = adapter;
 
   factory NetworkInspector.enabled() {
     final navigatorKey = GlobalKey<NavigatorState>();

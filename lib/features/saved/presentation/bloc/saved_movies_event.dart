@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../discovery/domain/entities/movie.dart';
+
 sealed class SavedMoviesEvent extends Equatable {
   const SavedMoviesEvent();
 
@@ -18,4 +20,13 @@ final class DeleteSavedMovieRequested extends SavedMoviesEvent {
 
   @override
   List<Object?> get props => [id];
+}
+
+final class MarkMovieAsWatchedRequested extends SavedMoviesEvent {
+  const MarkMovieAsWatchedRequested({required this.movie});
+
+  final Movie movie;
+
+  @override
+  List<Object?> get props => [movie];
 }

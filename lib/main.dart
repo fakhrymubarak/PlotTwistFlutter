@@ -16,9 +16,7 @@ Future<void> main() async {
       ? NetworkInspector.enabled()
       : NetworkInspector.disabled();
   final inspectorNotificationService = InspectorNotificationService();
-  await inspectorNotificationService.initialize(
-    inspector: networkInspector,
-  );
+  await inspectorNotificationService.initialize(inspector: networkInspector);
   registerCoreDependencies(networkInspector: networkInspector);
   registerDiscoveryDependencies(networkInspector: networkInspector);
 

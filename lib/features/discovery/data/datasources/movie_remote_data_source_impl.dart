@@ -54,10 +54,7 @@ class MovieRemoteDataSourceImpl implements MovieRemoteDataSource {
 
     final response = await _dio.get<Map<String, dynamic>>(
       '/genre/movie/list',
-      queryParameters: {
-        'api_key': apiKey,
-        'language': 'en-US',
-      },
+      queryParameters: {'api_key': apiKey, 'language': 'en-US'},
     );
 
     final data = response.data;

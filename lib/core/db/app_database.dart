@@ -52,10 +52,11 @@ class AppDatabase {
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await db.execute('ALTER TABLE $moviesTable ADD COLUMN vote_average REAL');
-      await db.execute('ALTER TABLE $moviesTable ADD COLUMN vote_count INTEGER');
+      await db.execute(
+        'ALTER TABLE $moviesTable ADD COLUMN vote_count INTEGER',
+      );
       await db.execute('ALTER TABLE $moviesTable ADD COLUMN genre_ids TEXT');
-      await db
-          .execute('ALTER TABLE $moviesTable ADD COLUMN release_date TEXT');
+      await db.execute('ALTER TABLE $moviesTable ADD COLUMN release_date TEXT');
     }
   }
 }

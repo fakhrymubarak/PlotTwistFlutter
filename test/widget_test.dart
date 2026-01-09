@@ -12,12 +12,9 @@ class MockMovieRepository extends Mock implements MovieRepository {}
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(const Movie(
-      id: 0,
-      title: 'Fallback',
-      posterPath: null,
-      overview: '',
-    ));
+    registerFallbackValue(
+      const Movie(id: 0, title: 'Fallback', posterPath: null, overview: ''),
+    );
     registerFallbackValue(MovieStatus.saved);
   });
 
@@ -31,15 +28,18 @@ void main() {
 
   testWidgets('renders the app shell', (WidgetTester tester) async {
     final repository = MockMovieRepository();
-    when(() => repository.getUnseenMovies(page: any(named: 'page')))
-        .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
-    when(() => repository.getSavedMovies())
-        .thenAnswer((_) async => []);
+    when(
+      () => repository.getUnseenMovies(page: any(named: 'page')),
+    ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
+    when(() => repository.getSavedMovies()).thenAnswer((_) async => []);
+    when(() => repository.getWatchedMovies()).thenAnswer((_) async => []);
     when(() => repository.getGenres()).thenAnswer((_) async => []);
-    when(() => repository.saveMovieInteraction(
-          movie: any(named: 'movie'),
-          status: any(named: 'status'),
-        )).thenAnswer((_) async {});
+    when(
+      () => repository.saveMovieInteraction(
+        movie: any(named: 'movie'),
+        status: any(named: 'status'),
+      ),
+    ).thenAnswer((_) async {});
 
     Get.put<MovieRepository>(repository);
     Get.put<NetworkInspector>(NetworkInspector.disabled());
@@ -49,20 +49,25 @@ void main() {
 
     expect(find.text('Discover'), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Watched'), findsOneWidget);
   });
 
-  testWidgets('reloads saved movies when tab is selected',
-      (WidgetTester tester) async {
+  testWidgets('reloads saved movies when tab is selected', (
+    WidgetTester tester,
+  ) async {
     final repository = MockMovieRepository();
-    when(() => repository.getUnseenMovies(page: any(named: 'page')))
-        .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
-    when(() => repository.getSavedMovies())
-        .thenAnswer((_) async => []);
+    when(
+      () => repository.getUnseenMovies(page: any(named: 'page')),
+    ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
+    when(() => repository.getSavedMovies()).thenAnswer((_) async => []);
+    when(() => repository.getWatchedMovies()).thenAnswer((_) async => []);
     when(() => repository.getGenres()).thenAnswer((_) async => []);
-    when(() => repository.saveMovieInteraction(
-          movie: any(named: 'movie'),
-          status: any(named: 'status'),
-        )).thenAnswer((_) async {});
+    when(
+      () => repository.saveMovieInteraction(
+        movie: any(named: 'movie'),
+        status: any(named: 'status'),
+      ),
+    ).thenAnswer((_) async {});
 
     Get.put<MovieRepository>(repository);
     Get.put<NetworkInspector>(NetworkInspector.disabled());
@@ -76,18 +81,22 @@ void main() {
     verify(() => repository.getSavedMovies()).called(2);
   });
 
-  testWidgets('refreshes saved movies on pull to refresh',
-      (WidgetTester tester) async {
+  testWidgets('refreshes saved movies on pull to refresh', (
+    WidgetTester tester,
+  ) async {
     final repository = MockMovieRepository();
-    when(() => repository.getUnseenMovies(page: any(named: 'page')))
-        .thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
-    when(() => repository.getSavedMovies())
-        .thenAnswer((_) async => []);
+    when(
+      () => repository.getUnseenMovies(page: any(named: 'page')),
+    ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
+    when(() => repository.getSavedMovies()).thenAnswer((_) async => []);
+    when(() => repository.getWatchedMovies()).thenAnswer((_) async => []);
     when(() => repository.getGenres()).thenAnswer((_) async => []);
-    when(() => repository.saveMovieInteraction(
-          movie: any(named: 'movie'),
-          status: any(named: 'status'),
-        )).thenAnswer((_) async {});
+    when(
+      () => repository.saveMovieInteraction(
+        movie: any(named: 'movie'),
+        status: any(named: 'status'),
+      ),
+    ).thenAnswer((_) async {});
 
     Get.put<MovieRepository>(repository);
     Get.put<NetworkInspector>(NetworkInspector.disabled());

@@ -68,12 +68,14 @@ void main() {
     when(
       () => plugin.initialize(
         any(),
-        onDidReceiveNotificationResponse:
-            any(named: 'onDidReceiveNotificationResponse'),
+        onDidReceiveNotificationResponse: any(
+          named: 'onDidReceiveNotificationResponse',
+        ),
       ),
     ).thenAnswer((_) async => true);
-    when(() => plugin.getNotificationAppLaunchDetails())
-        .thenAnswer((_) async => null);
+    when(
+      () => plugin.getNotificationAppLaunchDetails(),
+    ).thenAnswer((_) async => null);
     when(
       () => plugin.show(
         any(),
@@ -85,11 +87,14 @@ void main() {
     ).thenAnswer((_) async {});
     when(() => plugin.cancel(any())).thenAnswer((_) async {});
     when(
-      () => plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>(),
+      () => plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >(),
     ).thenReturn(androidPlugin);
-    when(() => androidPlugin.requestNotificationsPermission())
-        .thenAnswer((_) async => true);
+    when(
+      () => androidPlugin.requestNotificationsPermission(),
+    ).thenAnswer((_) async => true);
 
     final preferences = await SharedPreferences.getInstance();
     final service = InspectorNotificationService(
@@ -111,9 +116,7 @@ void main() {
       ),
     ).called(2);
     expect(
-      preferences.getBool(
-        'inspector_notification_permission_requested',
-      ),
+      preferences.getBool('inspector_notification_permission_requested'),
       isTrue,
     );
   });
@@ -124,12 +127,14 @@ void main() {
     when(
       () => plugin.initialize(
         any(),
-        onDidReceiveNotificationResponse:
-            any(named: 'onDidReceiveNotificationResponse'),
+        onDidReceiveNotificationResponse: any(
+          named: 'onDidReceiveNotificationResponse',
+        ),
       ),
     ).thenAnswer((_) async => true);
-    when(() => plugin.getNotificationAppLaunchDetails())
-        .thenAnswer((_) async => null);
+    when(
+      () => plugin.getNotificationAppLaunchDetails(),
+    ).thenAnswer((_) async => null);
     when(() => plugin.cancel(any())).thenAnswer((_) async {});
 
     final preferences = await SharedPreferences.getInstance();

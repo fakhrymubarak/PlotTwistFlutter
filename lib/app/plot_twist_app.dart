@@ -14,9 +14,7 @@ class PlotTwistApp extends StatelessWidget {
       title: 'PlotTwist',
       navigatorKey: networkInspector.navigatorKey,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1B3A57),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B3A57)),
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF2F2F2),
       ),

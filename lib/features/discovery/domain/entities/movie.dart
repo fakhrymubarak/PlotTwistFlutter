@@ -1,9 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum MovieStatus {
-  saved,
-  discarded,
-}
+enum MovieStatus { saved, discarded, watched }
 
 class Movie extends Equatable {
   const Movie({
@@ -28,13 +25,13 @@ class Movie extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        posterPath,
-        overview,
-        voteAverage,
-        voteCount,
-        genreIds,
-        releaseDate,
-      ];
+    id,
+    title,
+    posterPath,
+    overview,
+    voteAverage,
+    voteCount,
+    genreIds,
+    releaseDate,
+  ];
 }

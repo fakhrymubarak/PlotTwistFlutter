@@ -52,9 +52,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('PlotTwist'),
-      ),
+      appBar: AppBar(title: const Text('PlotTwist')),
       body: SafeArea(
         child: BlocBuilder<SwipeBloc, SwipeState>(
           bloc: _bloc,
@@ -85,8 +83,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
                     child: CardSwiper(
                       controller: _controller,
                       cardsCount: state.movies.length,
-                      numberOfCardsDisplayed:
-                          state.movies.length == 1 ? 1 : 2,
+                      numberOfCardsDisplayed: state.movies.length == 1 ? 1 : 2,
                       cardBuilder: (context, index, percentX, percentY) {
                         if (index >= state.movies.length) {
                           return const SizedBox.shrink();
@@ -98,13 +95,11 @@ class _SwipeScreenState extends State<SwipeScreen> {
                         );
                       },
                       allowedSwipeDirection:
-                          const AllowedSwipeDirection.symmetric(horizontal: true),
+                          const AllowedSwipeDirection.symmetric(
+                            horizontal: true,
+                          ),
                       onSwipe: (previousIndex, currentIndex, direction) {
-                        _handleSwipe(
-                          state.movies,
-                          previousIndex,
-                          direction,
-                        );
+                        _handleSwipe(state.movies, previousIndex, direction);
                         if (currentIndex != null &&
                             state.movies.length - currentIndex <= 2) {
                           _bloc.add(LoadMoreRequested(page: state.nextPage));
@@ -234,7 +229,7 @@ class _SwipeActionButton extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.25),
+            color: color.withAlpha(64),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -270,10 +265,7 @@ class _EmptyView extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: onReload,
-            child: const Text('Reload'),
-          ),
+          TextButton(onPressed: onReload, child: const Text('Reload')),
         ],
       ),
     );
@@ -307,10 +299,7 @@ class _ErrorView extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
-            TextButton(
-              onPressed: onRetry,
-              child: const Text('Try again'),
-            ),
+            TextButton(onPressed: onRetry, child: const Text('Try again')),
           ],
         ),
       ),

@@ -13,13 +13,8 @@ class MovieLocalDataSourceImpl implements MovieLocalDataSource {
   @override
   Future<Set<int>> fetchSeenMovieIds() async {
     final db = await database.database;
-    final rows = await db.query(
-      AppDatabase.moviesTable,
-      columns: ['id'],
-    );
-    return rows
-        .map((row) => row['id'] as int)
-        .toSet();
+    final rows = await db.query(AppDatabase.moviesTable, columns: ['id']);
+    return rows.map((row) => row['id'] as int).toSet();
   }
 
   @override
@@ -29,6 +24,18 @@ class MovieLocalDataSourceImpl implements MovieLocalDataSource {
       AppDatabase.moviesTable,
       where: 'status = ?',
       whereArgs: [MovieStatus.saved.name],
+      orderBy: 'interacted_at DESC',
+    );
+    return rows.map(MovieModel.fromDb).toList();
+  }
+
+  @override
+  Future<List<MovieModel>> fetchWatchedMovies() async {
+    final db = await database.database;
+    final rows = await db.query(
+      AppDatabase.moviesTable,
+      where: 'status = ?',
+      whereArgs: [MovieStatus.watched.name],
       orderBy: 'interacted_at DESC',
     );
     return rows.map(MovieModel.fromDb).toList();
@@ -50,10 +57,6 @@ class MovieLocalDataSourceImpl implements MovieLocalDataSource {
   @override
   Future<void> deleteMovieById(int id) async {
     final db = await database.database;
-    await db.delete(
-      AppDatabase.moviesTable,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.delete(AppDatabase.moviesTable, where: 'id = ?', whereArgs: [id]);
   }
 }

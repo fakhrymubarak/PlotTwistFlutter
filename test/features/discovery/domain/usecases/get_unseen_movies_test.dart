@@ -24,7 +24,9 @@ void main() {
       ],
     );
 
-    when(() => repository.getUnseenMovies(page: 1)).thenAnswer((_) async => page);
+    when(
+      () => repository.getUnseenMovies(page: 1),
+    ).thenAnswer((_) async => page);
 
     final result = await usecase(page: 1);
 

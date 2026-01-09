@@ -28,7 +28,10 @@ class MovieModel extends Movie {
   factory MovieModel.fromJson(Map<String, dynamic> json) {
     return MovieModel(
       id: json['id'] as int,
-      title: (json['title'] as String?) ?? (json['original_title'] as String?) ?? '',
+      title:
+          (json['title'] as String?) ??
+          (json['original_title'] as String?) ??
+          '',
       posterPath: json['poster_path'] as String?,
       overview: (json['overview'] as String?) ?? '',
       voteAverage: _asDouble(json['vote_average']),

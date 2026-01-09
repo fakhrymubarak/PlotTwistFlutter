@@ -14,10 +14,7 @@ final class SwipeLoading extends SwipeState {
 }
 
 final class SwipeLoaded extends SwipeState {
-  const SwipeLoaded({
-    required this.movies,
-    required this.nextPage,
-  });
+  const SwipeLoaded({required this.movies, required this.nextPage});
 
   final List<Movie> movies;
   final int nextPage;

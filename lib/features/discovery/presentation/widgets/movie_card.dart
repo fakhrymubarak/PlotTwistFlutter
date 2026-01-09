@@ -5,11 +5,7 @@ import '../../../../core/config/tmdb_config.dart';
 import '../../domain/entities/movie.dart';
 
 class MovieCard extends StatelessWidget {
-  const MovieCard({
-    super.key,
-    required this.movie,
-    this.genres = const [],
-  });
+  const MovieCard({super.key, required this.movie, this.genres = const []});
 
   final Movie movie;
   final List<String> genres;
@@ -34,16 +30,18 @@ class MovieCard extends StatelessWidget {
               CachedNetworkImage(
                 imageUrl: posterUrl,
                 fit: BoxFit.cover,
-                placeholder: (context, url) => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-                errorWidget: (context, url, error) => const Center(
-                  child: Icon(Icons.broken_image, size: 48),
-                ),
+                placeholder: (context, url) =>
+                    const Center(child: CircularProgressIndicator()),
+                errorWidget: (context, url, error) =>
+                    const Center(child: Icon(Icons.broken_image, size: 48)),
               )
             else
               const Center(
-                child: Icon(Icons.local_movies, size: 72, color: Colors.white70),
+                child: Icon(
+                  Icons.local_movies,
+                  size: 72,
+                  color: Colors.white70,
+                ),
               ),
             Align(
               alignment: Alignment.bottomCenter,
@@ -53,10 +51,7 @@ class MovieCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Color(0xD9000000),
-                    ],
+                    colors: [Colors.transparent, Color(0xD9000000)],
                   ),
                 ),
                 child: Column(
@@ -66,9 +61,9 @@ class MovieCard extends StatelessWidget {
                     Text(
                       title,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     _RatingRow(
@@ -91,9 +86,9 @@ class MovieCard extends StatelessWidget {
                         movie.overview,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.white70,
-                            ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: Colors.white70),
                       ),
                     ],
                   ],
@@ -136,16 +131,16 @@ class _RatingRow extends StatelessWidget {
         Text(
           rating.toStringAsFixed(1),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(width: 6),
         Text(
           '($count)',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.white70,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: Colors.white70),
         ),
       ],
     );
@@ -168,9 +163,9 @@ class _GenreChip extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

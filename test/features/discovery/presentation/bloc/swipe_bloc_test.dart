@@ -60,42 +60,44 @@ void main() {
   blocTest<SwipeBloc, SwipeState>(
     'emits empty when no movies are returned',
     build: () {
-      when(() => getUnseenMovies(page: 1)).thenAnswer(
-        (_) async => const UnseenMoviesPage(page: 1, movies: []),
-      );
+      when(
+        () => getUnseenMovies(page: 1),
+      ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
       return bloc;
     },
     act: (bloc) => bloc.add(const LoadMoviesRequested(page: 1)),
-    expect: () => [
-      const SwipeLoading(),
-      const SwipeEmpty(),
-    ],
+    expect: () => [const SwipeLoading(), const SwipeEmpty()],
   );
 
   blocTest<SwipeBloc, SwipeState>(
     'saves movie interaction on swipe right',
     build: () {
-      when(() => saveMovieInteraction(
-            movie: any(named: 'movie'),
-            status: any(named: 'status'),
-          )).thenAnswer((_) async {});
+      when(
+        () => saveMovieInteraction(
+          movie: any(named: 'movie'),
+          status: any(named: 'status'),
+        ),
+      ).thenAnswer((_) async {});
       return bloc;
     },
     seed: () => const SwipeLoaded(movies: [movie], nextPage: 2),
     act: (bloc) => bloc.add(const SwipeRight(movie: movie)),
     verify: (_) {
-      verify(() => saveMovieInteraction(movie: movie, status: MovieStatus.saved))
-          .called(1);
+      verify(
+        () => saveMovieInteraction(movie: movie, status: MovieStatus.saved),
+      ).called(1);
     },
   );
 
   blocTest<SwipeBloc, SwipeState>(
     'does not emit states on swipe left',
     build: () {
-      when(() => saveMovieInteraction(
-            movie: any(named: 'movie'),
-            status: any(named: 'status'),
-          )).thenAnswer((_) async {});
+      when(
+        () => saveMovieInteraction(
+          movie: any(named: 'movie'),
+          status: any(named: 'status'),
+        ),
+      ).thenAnswer((_) async {});
       return bloc;
     },
     seed: () => const SwipeLoaded(
@@ -108,10 +110,9 @@ void main() {
     act: (bloc) => bloc.add(const SwipeLeft(movie: movie)),
     expect: () => const <SwipeState>[],
     verify: (_) {
-      verify(() => saveMovieInteraction(
-            movie: movie,
-            status: MovieStatus.discarded,
-          )).called(1);
+      verify(
+        () => saveMovieInteraction(movie: movie, status: MovieStatus.discarded),
+      ).called(1);
     },
   );
 

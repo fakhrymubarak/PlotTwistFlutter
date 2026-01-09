@@ -18,12 +18,14 @@ class DioClient {
       ),
     );
     if (TmdbConfig.enableNetworkLogging) {
-      dio.interceptors.add(LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        requestHeader: true,
-        responseHeader: false,
-      ));
+      dio.interceptors.add(
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          requestHeader: true,
+          responseHeader: false,
+        ),
+      );
     }
     return dio;
   }

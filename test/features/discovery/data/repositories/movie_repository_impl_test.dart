@@ -25,8 +25,9 @@ void main() {
   });
 
   test('filters out seen movies from remote results', () async {
-    when(() => localDataSource.fetchSeenMovieIds())
-        .thenAnswer((_) async => {1, 2});
+    when(
+      () => localDataSource.fetchSeenMovieIds(),
+    ).thenAnswer((_) async => {1, 2});
     when(() => remoteDataSource.discoverMovies(page: 1)).thenAnswer(
       (_) async => [
         const MovieModel(
@@ -51,7 +52,9 @@ void main() {
   });
 
   test('moves to next page when all remote movies are seen', () async {
-    when(() => localDataSource.fetchSeenMovieIds()).thenAnswer((_) async => {1});
+    when(
+      () => localDataSource.fetchSeenMovieIds(),
+    ).thenAnswer((_) async => {1});
     when(() => remoteDataSource.discoverMovies(page: 1)).thenAnswer(
       (_) async => [
         const MovieModel(
@@ -98,5 +101,24 @@ void main() {
     expect(result, isA<List<Movie>>());
     expect(result.map((movie) => movie.id), [7]);
     verify(() => localDataSource.fetchSavedMovies()).called(1);
+  });
+
+  test('returns watched movies from local data source', () async {
+    when(() => localDataSource.fetchWatchedMovies()).thenAnswer(
+      (_) async => [
+        const MovieModel(
+          id: 9,
+          title: 'Watched',
+          posterPath: '/watched.jpg',
+          overview: '',
+        ),
+      ],
+    );
+
+    final result = await repository.getWatchedMovies();
+
+    expect(result, isA<List<Movie>>());
+    expect(result.map((movie) => movie.id), [9]);
+    verify(() => localDataSource.fetchWatchedMovies()).called(1);
   });
 }

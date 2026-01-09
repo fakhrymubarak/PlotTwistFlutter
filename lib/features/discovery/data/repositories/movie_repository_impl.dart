@@ -22,8 +22,9 @@ class MovieRepositoryImpl implements MovieRepository {
     var currentPage = page;
 
     while (true) {
-      final remoteMovies =
-          await remoteDataSource.discoverMovies(page: currentPage);
+      final remoteMovies = await remoteDataSource.discoverMovies(
+        page: currentPage,
+      );
       if (remoteMovies.isEmpty) {
         return UnseenMoviesPage(page: currentPage, movies: const []);
       }
@@ -45,6 +46,12 @@ class MovieRepositoryImpl implements MovieRepository {
   Future<List<Movie>> getSavedMovies() async {
     final saved = await localDataSource.fetchSavedMovies();
     return saved.map<Movie>((movie) => movie).toList();
+  }
+
+  @override
+  Future<List<Movie>> getWatchedMovies() async {
+    final watched = await localDataSource.fetchWatchedMovies();
+    return watched.map<Movie>((movie) => movie).toList();
   }
 
   @override

@@ -12,9 +12,9 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   SwipeBloc({
     required GetUnseenMovies getUnseenMovies,
     required SaveMovieInteraction saveMovieInteraction,
-  })  : _getUnseenMovies = getUnseenMovies,
-        _saveMovieInteraction = saveMovieInteraction,
-        super(const SwipeLoading()) {
+  }) : _getUnseenMovies = getUnseenMovies,
+       _saveMovieInteraction = saveMovieInteraction,
+       super(const SwipeLoading()) {
     on<LoadMoviesRequested>(_onLoadMoviesRequested);
     on<LoadMoreRequested>(_onLoadMoreRequested);
     on<SwipeRight>(_onSwipeRight);
@@ -71,16 +71,14 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   }
 
   Future<void> _onSwipeRight(SwipeRight event, Emitter<SwipeState> emit) async {
-    unawaited(_saveMovieInteraction(
-      movie: event.movie,
-      status: MovieStatus.saved,
-    ));
+    unawaited(
+      _saveMovieInteraction(movie: event.movie, status: MovieStatus.saved),
+    );
   }
 
   Future<void> _onSwipeLeft(SwipeLeft event, Emitter<SwipeState> emit) async {
-    unawaited(_saveMovieInteraction(
-      movie: event.movie,
-      status: MovieStatus.discarded,
-    ));
+    unawaited(
+      _saveMovieInteraction(movie: event.movie, status: MovieStatus.discarded),
+    );
   }
 }
