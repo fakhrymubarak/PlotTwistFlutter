@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -10,6 +12,7 @@ import '../features/discovery/domain/usecases/mark_movie_as_saved.dart';
 import '../features/discovery/domain/usecases/mark_movie_as_watched.dart';
 import '../features/discovery/domain/usecases/reorder_saved_movies.dart';
 import '../features/discovery/domain/usecases/reorder_watched_movies.dart';
+import '../features/discovery/domain/usecases/sync_watchlist_on_app_start.dart';
 import '../features/saved/presentation/pages/saved_movies_screen.dart';
 import '../features/saved/presentation/bloc/saved_movies_bloc.dart';
 import '../features/saved/presentation/bloc/saved_movies_event.dart';
@@ -34,6 +37,7 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     final repository = Get.find<MovieRepository>();
+    final syncWatchlistOnAppStart = SyncWatchlistOnAppStart(repository);
     _savedMoviesBloc = SavedMoviesBloc(
       getSavedMovies: GetSavedMovies(repository),
       deleteSavedMovie: DeleteSavedMovie(repository),
@@ -45,6 +49,8 @@ class _HomeShellState extends State<HomeShell> {
       markMovieAsSaved: MarkMovieAsSaved(repository),
       reorderWatchedMovies: ReorderWatchedMovies(repository),
     )..add(const LoadWatchedMoviesRequested());
+
+    unawaited(_syncWatchlistOnStart(syncWatchlistOnAppStart));
   }
 
   @override
@@ -86,6 +92,19 @@ class _HomeShellState extends State<HomeShell> {
       _savedMoviesBloc.add(const LoadSavedMoviesRequested());
     } else if (value == 2) {
       _watchedMoviesBloc.add(const LoadWatchedMoviesRequested());
+    }
+  }
+
+  Future<void> _syncWatchlistOnStart(
+    SyncWatchlistOnAppStart syncWatchlistOnAppStart,
+  ) async {
+    try {
+      await syncWatchlistOnAppStart();
+    } catch (_) {
+      // Ignore sync errors; saved list stays local.
+    }
+    if (mounted) {
+      _savedMoviesBloc.add(const LoadSavedMoviesRequested());
     }
   }
 }

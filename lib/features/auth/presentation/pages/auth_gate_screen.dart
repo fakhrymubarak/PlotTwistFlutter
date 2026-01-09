@@ -24,6 +24,9 @@ class AuthGateScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        final awaitingApproval = state is AuthAwaitingApproval
+            ? state.requestToken
+            : null;
         return Scaffold(
           body: Container(
             width: double.infinity,
@@ -94,6 +97,36 @@ class AuthGateScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (awaitingApproval != null) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              context.read<AuthBloc>().add(
+                                const DeepLinkReceived(),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Colors.white54),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text("I've approved, continue"),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () =>
+                              _launchTmdbAuth(context, awaitingApproval),
+                          child: const Text(
+                            'Open TMDB approval page again',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                        ),
+                      ],
                       TextButton(
                         onPressed: _launchTmdbSignup,
                         child: const Text(

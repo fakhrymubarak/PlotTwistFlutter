@@ -40,9 +40,6 @@ migrate_working_dir/
 .env.*
 !.env.example
 
-# Agent instructions
-AGENTS.md
-
 # Symbolication related
 app.*.symbols
 

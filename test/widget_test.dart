@@ -64,6 +64,7 @@ void main() {
     when(
       () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
+    when(() => repository.syncWatchlistOnAppStart()).thenAnswer((_) async {});
 
     Get.put<AuthRepository>(authRepository);
     Get.put<MovieRepository>(repository);
@@ -103,6 +104,7 @@ void main() {
     when(
       () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
+    when(() => repository.syncWatchlistOnAppStart()).thenAnswer((_) async {});
 
     Get.put<AuthRepository>(authRepository);
     Get.put<MovieRepository>(repository);
@@ -147,6 +149,7 @@ void main() {
     when(
       () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
+    when(() => repository.syncWatchlistOnAppStart()).thenAnswer((_) async {});
 
     Get.put<AuthRepository>(authRepository);
     Get.put<MovieRepository>(repository);

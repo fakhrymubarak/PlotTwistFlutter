@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../domain/exceptions/auth_exceptions.dart';
+
 /// Remote data source for TMDB authentication endpoints.
 class AuthRemoteDataSource {
   AuthRemoteDataSource({required Dio dio}) : _dio = dio;
@@ -22,15 +24,28 @@ class AuthRemoteDataSource {
   /// Creates a session from an approved request token.
   /// Returns the session ID.
   Future<String> createSession(String requestToken) async {
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/authentication/session/new',
-      data: {'request_token': requestToken},
-    );
-    final data = response.data;
-    if (data == null || data['success'] != true) {
-      throw Exception('Failed to create session');
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/authentication/session/new',
+        data: {'request_token': requestToken},
+      );
+      final data = response.data;
+      if (data == null || data['success'] != true) {
+        throw Exception('Failed to create session');
+      }
+      return data['session_id'] as String;
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      if (data is Map<String, dynamic>) {
+        final statusCode = data['status_code'];
+        final statusMessage = data['status_message']?.toString().toLowerCase();
+        if (statusCode == 17 ||
+            (statusMessage != null && statusMessage.contains('denied'))) {
+          throw const AuthDeniedException();
+        }
+      }
+      rethrow;
     }
-    return data['session_id'] as String;
   }
 
   /// Fetches account details using a session ID.

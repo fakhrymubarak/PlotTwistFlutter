@@ -1,10 +1,14 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:plot_twist/features/auth/domain/repositories/auth_repository.dart';
 import 'package:plot_twist/features/discovery/data/datasources/movie_local_data_source.dart';
 import 'package:plot_twist/features/discovery/data/datasources/movie_remote_data_source.dart';
+import 'package:plot_twist/features/discovery/data/datasources/watchlist_local_data_source.dart';
+import 'package:plot_twist/features/discovery/data/datasources/watchlist_remote_data_source.dart';
 import 'package:plot_twist/features/discovery/data/models/genre_model.dart';
 import 'package:plot_twist/features/discovery/data/models/movie_model.dart';
+import 'package:plot_twist/features/discovery/data/models/watchlist_sync_entry.dart';
 import 'package:plot_twist/features/discovery/data/repositories/movie_repository_impl.dart';
 import 'package:plot_twist/features/discovery/domain/entities/genre.dart';
 import 'package:plot_twist/features/discovery/domain/entities/movie.dart';
@@ -13,9 +17,20 @@ class MockMovieRemoteDataSource extends Mock implements MovieRemoteDataSource {}
 
 class MockMovieLocalDataSource extends Mock implements MovieLocalDataSource {}
 
+class MockWatchlistRemoteDataSource extends Mock
+    implements WatchlistRemoteDataSource {}
+
+class MockWatchlistLocalDataSource extends Mock
+    implements WatchlistLocalDataSource {}
+
+class MockAuthRepository extends Mock implements AuthRepository {}
+
 void main() {
   late MockMovieRemoteDataSource remoteDataSource;
   late MockMovieLocalDataSource localDataSource;
+  late MockWatchlistRemoteDataSource watchlistRemoteDataSource;
+  late MockWatchlistLocalDataSource watchlistLocalDataSource;
+  late MockAuthRepository authRepository;
   late MovieRepositoryImpl repository;
 
   setUpAll(() {
@@ -29,15 +44,47 @@ void main() {
       ),
     );
     registerFallbackValue(<GenreModel>[]);
+    registerFallbackValue(WatchlistSyncAction.add);
   });
 
   setUp(() {
     remoteDataSource = MockMovieRemoteDataSource();
     localDataSource = MockMovieLocalDataSource();
+    watchlistRemoteDataSource = MockWatchlistRemoteDataSource();
+    watchlistLocalDataSource = MockWatchlistLocalDataSource();
+    authRepository = MockAuthRepository();
     repository = MovieRepositoryImpl(
       remoteDataSource: remoteDataSource,
       localDataSource: localDataSource,
+      watchlistRemoteDataSource: watchlistRemoteDataSource,
+      watchlistLocalDataSource: watchlistLocalDataSource,
+      authRepository: authRepository,
     );
+
+    when(() => authRepository.getAccountId()).thenAnswer((_) async => 123);
+    when(
+      () => authRepository.getSessionId(),
+    ).thenAnswer((_) async => 'session');
+    when(
+      () => watchlistRemoteDataSource.updateWatchlist(
+        accountId: any(named: 'accountId'),
+        sessionId: any(named: 'sessionId'),
+        movieId: any(named: 'movieId'),
+        shouldWatchlist: any(named: 'shouldWatchlist'),
+      ),
+    ).thenAnswer((_) async {});
+    when(
+      () => watchlistLocalDataSource.upsertPendingAction(
+        movieId: any(named: 'movieId'),
+        action: any(named: 'action'),
+      ),
+    ).thenAnswer((_) async {});
+    when(
+      () => watchlistLocalDataSource.fetchPendingActions(),
+    ).thenAnswer((_) async => []);
+    when(
+      () => watchlistLocalDataSource.fetchPendingRemovalIds(),
+    ).thenAnswer((_) async => <int>{});
   });
 
   test('filters out seen movies from remote results', () async {
@@ -288,5 +335,60 @@ void main() {
         updatedAt: any(named: 'updatedAt'),
       ),
     ).called(1);
+  });
+
+  test('syncWatchlistOnAppStart returns early without session', () async {
+    when(() => authRepository.getAccountId()).thenAnswer((_) async => null);
+
+    await repository.syncWatchlistOnAppStart();
+
+    verifyNever(
+      () => watchlistRemoteDataSource.fetchWatchlistMovies(
+        accountId: any(named: 'accountId'),
+        sessionId: any(named: 'sessionId'),
+      ),
+    );
+    verifyNever(() => watchlistLocalDataSource.fetchPendingActions());
+  });
+
+  test('syncWatchlistOnAppStart merges remote watchlist into saved', () async {
+    when(
+      () => watchlistRemoteDataSource.fetchWatchlistMovies(
+        accountId: any(named: 'accountId'),
+        sessionId: any(named: 'sessionId'),
+      ),
+    ).thenAnswer(
+      (_) async => const [
+        MovieModel(id: 1, title: 'Remote', posterPath: null, overview: ''),
+        MovieModel(id: 2, title: 'Skip', posterPath: null, overview: ''),
+      ],
+    );
+    when(
+      () => watchlistLocalDataSource.fetchPendingRemovalIds(),
+    ).thenAnswer((_) async => {2});
+    when(
+      () => localDataSource.fetchSeenMovieIds(),
+    ).thenAnswer((_) async => <int>{});
+    when(
+      () => localDataSource.saveMovieIfMissing(any()),
+    ).thenAnswer((_) async {});
+
+    await repository.syncWatchlistOnAppStart();
+
+    verify(
+      () => localDataSource.saveMovieIfMissing(
+        const MovieModel(
+          id: 1,
+          title: 'Remote',
+          posterPath: null,
+          overview: '',
+        ),
+      ),
+    ).called(1);
+    verifyNever(
+      () => localDataSource.saveMovieIfMissing(
+        const MovieModel(id: 2, title: 'Skip', posterPath: null, overview: ''),
+      ),
+    );
   });
 }

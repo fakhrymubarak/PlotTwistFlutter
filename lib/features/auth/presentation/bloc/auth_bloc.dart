@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/exceptions/auth_exceptions.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -13,6 +14,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LoginRequested>(_onLoginRequested);
     on<DeepLinkReceived>(_onDeepLinkReceived);
     on<AuthCompletionRequested>(_onAuthCompletionRequested);
+    on<AuthApprovalDenied>(_onAuthApprovalDenied);
     on<LogoutRequested>(_onLogoutRequested);
   }
 
@@ -27,6 +29,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final isLoggedIn = await _authRepository.isLoggedIn();
       if (isLoggedIn) {
         final accountId = await _authRepository.getAccountId();
+        if (accountId == null) {
+          await _authRepository.logout();
+          emit(const Unauthenticated());
+          return;
+        }
         emit(Authenticated(accountId: accountId));
       } else {
         emit(const Unauthenticated());
@@ -53,6 +60,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     DeepLinkReceived event,
     Emitter<AuthState> emit,
   ) async {
+    if (event.requestToken != null && event.requestToken!.isNotEmpty) {
+      add(AuthCompletionRequested(event.requestToken!));
+      return;
+    }
+
     // If we're waiting for approval, complete the auth
     final currentState = state;
     if (currentState is AuthAwaitingApproval) {
@@ -74,10 +86,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       await _authRepository.completeAuth(event.requestToken);
       final accountId = await _authRepository.getAccountId();
+      if (accountId == null) {
+        await _authRepository.logout();
+        emit(const AuthError('Failed to load account details.'));
+        return;
+      }
       emit(Authenticated(accountId: accountId));
+    } on AuthDeniedException catch (e) {
+      await _authRepository.clearPendingRequestToken();
+      emit(AuthError(e.message));
     } catch (e) {
       emit(AuthError('Failed to complete login: ${e.toString()}'));
     }
+  }
+
+  Future<void> _onAuthApprovalDenied(
+    AuthApprovalDenied event,
+    Emitter<AuthState> emit,
+  ) async {
+    await _authRepository.clearPendingRequestToken();
+    emit(const AuthError('Login was cancelled.'));
   }
 
   Future<void> _onLogoutRequested(

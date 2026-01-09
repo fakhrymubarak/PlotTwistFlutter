@@ -6,12 +6,13 @@ class AppDatabase {
   AppDatabase({Database? database}) : _database = database;
 
   static const String databaseName = 'plottwist.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
   static const String moviesTable = 'movies';
   static const String savedMoviesTable = 'saved_movies';
   static const String watchedMoviesTable = 'watched_movies';
   static const String discardedMoviesTable = 'discarded_movies';
   static const String genresTable = 'genres';
+  static const String watchlistSyncTable = 'watchlist_sync_queue';
 
   Database? _database;
 
@@ -33,6 +34,7 @@ class AppDatabase {
       version: databaseVersion,
       onConfigure: _onConfigure,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
       onDowngrade: onDatabaseDowngradeDelete,
     );
   }
@@ -83,6 +85,24 @@ class AppDatabase {
         id INTEGER PRIMARY KEY,
         name TEXT,
         updated_at INTEGER
+      )
+    ''');
+
+    await _createWatchlistSyncTable(db);
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _createWatchlistSyncTable(db);
+    }
+  }
+
+  Future<void> _createWatchlistSyncTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE $watchlistSyncTable (
+        movie_id INTEGER PRIMARY KEY,
+        action TEXT NOT NULL,
+        queued_at INTEGER NOT NULL
       )
     ''');
   }

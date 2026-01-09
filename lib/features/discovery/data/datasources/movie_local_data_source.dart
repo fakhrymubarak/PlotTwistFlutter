@@ -4,6 +4,7 @@ import '../models/movie_model.dart';
 abstract class MovieLocalDataSource {
   Future<Set<int>> fetchSeenMovieIds();
   Future<void> saveMovie(MovieModel movie);
+  Future<void> saveMovieIfMissing(MovieModel movie);
   Future<void> discardMovie(MovieModel movie);
   Future<void> moveSavedToWatched(MovieModel movie);
   Future<void> moveWatchedToSaved(MovieModel movie);

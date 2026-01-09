@@ -22,4 +22,7 @@ abstract class AuthRepository {
 
   /// Returns any pending request token from an incomplete auth flow.
   Future<String?> getPendingRequestToken();
+
+  /// Clears any pending request token (e.g., when user denies approval).
+  Future<void> clearPendingRequestToken();
 }

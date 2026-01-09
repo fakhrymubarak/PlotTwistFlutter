@@ -39,6 +39,11 @@ class AuthCompletionRequested extends AuthEvent {
   List<Object?> get props => [requestToken];
 }
 
+/// User denied the TMDB approval flow.
+class AuthApprovalDenied extends AuthEvent {
+  const AuthApprovalDenied();
+}
+
 /// User requested to log out.
 class LogoutRequested extends AuthEvent {
   const LogoutRequested();

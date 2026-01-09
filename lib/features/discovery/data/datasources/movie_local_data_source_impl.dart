@@ -41,6 +41,23 @@ class MovieLocalDataSourceImpl implements MovieLocalDataSource {
   }
 
   @override
+  Future<void> saveMovieIfMissing(MovieModel movie) async {
+    final db = await database.database;
+    await db.transaction((txn) async {
+      await _upsertMovie(txn, movie);
+      final nextIndex = await _nextCustomIndex(
+        txn,
+        AppDatabase.savedMoviesTable,
+      );
+      await txn.insert(AppDatabase.savedMoviesTable, {
+        'movie_id': movie.id,
+        'saved_at': DateTime.now().millisecondsSinceEpoch,
+        'custom_sort_index': nextIndex,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    });
+  }
+
+  @override
   Future<void> discardMovie(MovieModel movie) async {
     final db = await database.database;
     await db.transaction((txn) async {

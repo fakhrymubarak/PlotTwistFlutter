@@ -64,4 +64,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<String?> getPendingRequestToken() async {
     return _localDataSource.getRequestToken();
   }
+
+  @override
+  Future<void> clearPendingRequestToken() async {
+    await _localDataSource.clearRequestToken();
+  }
 }

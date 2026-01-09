@@ -14,4 +14,5 @@ abstract class MovieRepository {
   Future<void> reorderSavedMovies({required List<int> orderedIds});
   Future<void> reorderWatchedMovies({required List<int> orderedIds});
   Future<List<Genre>> getGenres();
+  Future<void> syncWatchlistOnAppStart();
 }

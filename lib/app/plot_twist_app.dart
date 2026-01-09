@@ -51,6 +51,17 @@ class _PlotTwistAppState extends State<PlotTwistApp> {
   void _handleDeepLink(Uri uri) {
     // In plottwist://auth/callback, 'auth' is the HOST, '/callback' is the path
     if (uri.scheme == 'plottwist' && uri.host == 'auth') {
+      final approved = uri.queryParameters['approved'];
+      if (approved != null) {
+        final normalized = approved.toLowerCase();
+        final isApproved =
+            normalized == 'true' || normalized == '1' || normalized == 'yes';
+        if (!isApproved) {
+          _authBloc.add(const AuthApprovalDenied());
+          return;
+        }
+      }
+
       // Extract request_token from query parameters
       final requestToken = uri.queryParameters['request_token'];
       if (requestToken != null && requestToken.isNotEmpty) {
