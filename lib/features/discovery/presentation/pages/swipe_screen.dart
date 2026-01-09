@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../domain/entities/movie.dart';
 import '../../domain/repositories/movie_repository.dart';
@@ -61,7 +62,7 @@ class _SwipeViewState extends State<_SwipeView> {
         child: BlocBuilder<SwipeBloc, SwipeState>(
           builder: (context, state) {
             if (state is SwipeLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: _SwipeLoadingPlaceholder());
             }
             if (state is SwipeError) {
               return _ErrorView(
@@ -200,6 +201,28 @@ class _SwipeViewState extends State<_SwipeView> {
       }
     }
     return names;
+  }
+}
+
+class _SwipeLoadingPlaceholder extends StatelessWidget {
+  const _SwipeLoadingPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return FractionallySizedBox(
+      widthFactor: 0.9,
+      heightFactor: 0.75,
+      child: Shimmer.fromColors(
+        baseColor: const Color(0xFFE0E0E0),
+        highlightColor: const Color(0xFFF5F5F5),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+        ),
+      ),
+    );
   }
 }
 
