@@ -8,7 +8,8 @@ import '../../domain/entities/movie.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/usecases/get_genres.dart';
 import '../../domain/usecases/get_unseen_movies.dart';
-import '../../domain/usecases/save_movie_interaction.dart';
+import '../../domain/usecases/discard_movie.dart';
+import '../../domain/usecases/save_movie.dart';
 import '../bloc/swipe_bloc.dart';
 import '../bloc/swipe_event.dart';
 import '../bloc/swipe_state.dart';
@@ -34,7 +35,8 @@ class _SwipeScreenState extends State<SwipeScreen> {
     final repository = Get.find<MovieRepository>();
     _bloc = SwipeBloc(
       getUnseenMovies: GetUnseenMovies(repository),
-      saveMovieInteraction: SaveMovieInteraction(repository),
+      saveMovie: SaveMovie(repository),
+      discardMovie: DiscardMovie(repository),
     )..add(const LoadMoviesRequested(page: 1));
   }
 

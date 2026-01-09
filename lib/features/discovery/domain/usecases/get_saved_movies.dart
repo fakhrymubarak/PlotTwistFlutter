@@ -6,7 +6,7 @@ class GetSavedMovies {
 
   final MovieRepository repository;
 
-  Future<List<Movie>> call() {
-    return repository.getSavedMovies();
+  Future<List<Movie>> call({bool useCustomOrder = true}) {
+    return repository.getSavedMovies(useCustomOrder: useCustomOrder);
   }
 }

@@ -9,4 +9,12 @@ class GenreModel extends Genre {
       name: json['name'] as String? ?? '',
     );
   }
+
+  factory GenreModel.fromDb(Map<String, dynamic> map) {
+    return GenreModel(id: map['id'] as int, name: map['name'] as String? ?? '');
+  }
+
+  Map<String, dynamic> toDb({required int updatedAt}) {
+    return {'id': id, 'name': name, 'updated_at': updatedAt};
+  }
 }

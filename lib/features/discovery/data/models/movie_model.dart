@@ -54,7 +54,7 @@ class MovieModel extends Movie {
     );
   }
 
-  Map<String, dynamic> toDb({required MovieStatus status}) {
+  Map<String, dynamic> toDb() {
     return {
       'id': id,
       'title': title,
@@ -64,8 +64,6 @@ class MovieModel extends Movie {
       'vote_count': voteCount,
       'genre_ids': genreIds.join(','),
       'release_date': releaseDate,
-      'status': status.name,
-      'interacted_at': DateTime.now().millisecondsSinceEpoch,
     };
   }
 

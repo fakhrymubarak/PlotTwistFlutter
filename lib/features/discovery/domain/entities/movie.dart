@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-enum MovieStatus { saved, discarded, watched }
-
 class Movie extends Equatable {
   const Movie({
     required this.id,

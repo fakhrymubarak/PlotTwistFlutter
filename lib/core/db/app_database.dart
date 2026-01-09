@@ -6,8 +6,12 @@ class AppDatabase {
   AppDatabase({Database? database}) : _database = database;
 
   static const String databaseName = 'plottwist.db';
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 1;
   static const String moviesTable = 'movies';
+  static const String savedMoviesTable = 'saved_movies';
+  static const String watchedMoviesTable = 'watched_movies';
+  static const String discardedMoviesTable = 'discarded_movies';
+  static const String genresTable = 'genres';
 
   Database? _database;
 
@@ -27,9 +31,14 @@ class AppDatabase {
     return openDatabase(
       dbPath,
       version: databaseVersion,
+      onConfigure: _onConfigure,
       onCreate: _onCreate,
-      onUpgrade: _onUpgrade,
+      onDowngrade: onDatabaseDowngradeDelete,
     );
+  }
+
+  Future<void> _onConfigure(Database db) async {
+    await db.execute('PRAGMA foreign_keys = ON');
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -42,21 +51,39 @@ class AppDatabase {
         vote_average REAL,
         vote_count INTEGER,
         genre_ids TEXT,
-        release_date TEXT,
-        status TEXT,
-        interacted_at INTEGER
+        release_date TEXT
       )
     ''');
-  }
 
-  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      await db.execute('ALTER TABLE $moviesTable ADD COLUMN vote_average REAL');
-      await db.execute(
-        'ALTER TABLE $moviesTable ADD COLUMN vote_count INTEGER',
-      );
-      await db.execute('ALTER TABLE $moviesTable ADD COLUMN genre_ids TEXT');
-      await db.execute('ALTER TABLE $moviesTable ADD COLUMN release_date TEXT');
-    }
+    await db.execute('''
+      CREATE TABLE $savedMoviesTable (
+        movie_id INTEGER PRIMARY KEY REFERENCES $moviesTable(id),
+        saved_at INTEGER,
+        custom_sort_index INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE $watchedMoviesTable (
+        movie_id INTEGER PRIMARY KEY REFERENCES $moviesTable(id),
+        watched_at INTEGER,
+        custom_sort_index INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE $discardedMoviesTable (
+        movie_id INTEGER PRIMARY KEY REFERENCES $moviesTable(id),
+        discarded_at INTEGER
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE $genresTable (
+        id INTEGER PRIMARY KEY,
+        name TEXT,
+        updated_at INTEGER
+      )
+    ''');
   }
 }

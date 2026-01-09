@@ -8,6 +8,8 @@ import '../features/discovery/domain/usecases/get_saved_movies.dart';
 import '../features/discovery/domain/usecases/get_watched_movies.dart';
 import '../features/discovery/domain/usecases/mark_movie_as_saved.dart';
 import '../features/discovery/domain/usecases/mark_movie_as_watched.dart';
+import '../features/discovery/domain/usecases/reorder_saved_movies.dart';
+import '../features/discovery/domain/usecases/reorder_watched_movies.dart';
 import '../features/saved/presentation/pages/saved_movies_screen.dart';
 import '../features/saved/presentation/bloc/saved_movies_bloc.dart';
 import '../features/saved/presentation/bloc/saved_movies_event.dart';
@@ -36,10 +38,12 @@ class _HomeShellState extends State<HomeShell> {
       getSavedMovies: GetSavedMovies(repository),
       deleteSavedMovie: DeleteSavedMovie(repository),
       markMovieAsWatched: MarkMovieAsWatched(repository),
+      reorderSavedMovies: ReorderSavedMovies(repository),
     )..add(const LoadSavedMoviesRequested());
     _watchedMoviesBloc = WatchedMoviesBloc(
       getWatchedMovies: GetWatchedMovies(repository),
       markMovieAsSaved: MarkMovieAsSaved(repository),
+      reorderWatchedMovies: ReorderWatchedMovies(repository),
     )..add(const LoadWatchedMoviesRequested());
   }
 

@@ -23,7 +23,7 @@ class SavedMoviesScreen extends StatelessWidget {
   }
 }
 
-enum SavedSortOption { name, year, rating }
+enum SavedSortOption { custom, name, year, rating }
 
 class _SavedMoviesView extends StatefulWidget {
   const _SavedMoviesView({required this.bloc});
@@ -39,7 +39,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
   bool _loadingGenres = false;
   bool _hasLoadedGenres = false;
   int? _selectedGenreId;
-  SavedSortOption _sortOption = SavedSortOption.name;
+  SavedSortOption _sortOption = SavedSortOption.custom;
   bool _isSortAscending = true;
 
   @override
@@ -66,6 +66,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
             }
             final movies = _moviesFromState(state);
             if (movies != null) {
+              final isCustomOrder = _sortOption == SavedSortOption.custom;
               _ensureSelectedGenreAvailable(_availableGenreIds(movies));
               final filtered = _applyFilters(movies);
               return RefreshIndicator(
@@ -91,11 +92,13 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
                             });
                           }
                         },
-                        onSortDirectionToggle: () {
-                          setState(() {
-                            _isSortAscending = !_isSortAscending;
-                          });
-                        },
+                        onSortDirectionToggle: isCustomOrder
+                            ? null
+                            : () {
+                                setState(() {
+                                  _isSortAscending = !_isSortAscending;
+                                });
+                              },
                       ),
                     ),
                     if (filtered.isEmpty)
@@ -108,6 +111,32 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
                           ),
                         ),
                       )
+                    else if (isCustomOrder)
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: SliverReorderableList(
+                          itemBuilder: (context, index) {
+                            final movie = filtered[index];
+                            return ReorderableDelayedDragStartListener(
+                              key: ValueKey('saved-${movie.id}'),
+                              index: index,
+                              child: _buildMovieTile(movie),
+                            );
+                          },
+                          itemCount: filtered.length,
+                          onReorder: (oldIndex, newIndex) {
+                            final reordered = _applyReorderToFullList(
+                              fullList: movies,
+                              filteredList: filtered,
+                              oldIndex: oldIndex,
+                              newIndex: newIndex,
+                            );
+                            widget.bloc.add(
+                              ReorderSavedMoviesRequested(movies: reordered),
+                            );
+                          },
+                        ),
+                      )
                     else
                       SliverPadding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -116,92 +145,7 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
                             context,
                             index,
                           ) {
-                            final movie = filtered[index];
-                            final posterPath = movie.posterPath;
-                            final posterUrl = posterPath == null
-                                ? null
-                                : '${TmdbConfig.imageBaseUrl}$posterPath';
-                            final year = _yearForMovie(movie.releaseDate);
-
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Dismissible(
-                                key: ValueKey(movie.id),
-                                direction: DismissDirection.horizontal,
-                                confirmDismiss: (direction) {
-                                  if (direction ==
-                                      DismissDirection.endToStart) {
-                                    return _confirmDelete(context, movie.title);
-                                  }
-                                  return Future.value(true);
-                                },
-                                onDismissed: (direction) {
-                                  if (direction ==
-                                      DismissDirection.startToEnd) {
-                                    widget.bloc.add(
-                                      MarkMovieAsWatchedRequested(movie: movie),
-                                    );
-                                  } else if (direction ==
-                                      DismissDirection.endToStart) {
-                                    widget.bloc.add(
-                                      DeleteSavedMovieRequested(id: movie.id),
-                                    );
-                                  }
-                                },
-                                background: const _SwipeBackground(
-                                  color: Color(0xFF52C569),
-                                  icon: Icons.visibility,
-                                  alignment: Alignment.centerLeft,
-                                  label: 'Watched',
-                                ),
-                                secondaryBackground: const _SwipeBackground(
-                                  color: Color(0xFFE05656),
-                                  icon: Icons.delete_outline,
-                                  alignment: Alignment.centerRight,
-                                  label: 'Delete',
-                                ),
-                                child: ListTile(
-                                  tileColor: const Color(0xFFF7F7F7),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  leading: posterUrl == null
-                                      ? const Icon(Icons.local_movies)
-                                      : ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          child: CachedNetworkImage(
-                                            imageUrl: posterUrl,
-                                            width: 48,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                  title: Text(
-                                    _titleWithYear(movie.title, year),
-                                  ),
-                                  subtitle: Text(
-                                    movie.overview.isEmpty
-                                        ? 'Saved for later'
-                                        : movie.overview,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  trailing: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        movie.voteAverage.toStringAsFixed(1),
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.labelLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
+                            return _buildMovieTile(filtered[index]);
                           }, childCount: filtered.length),
                         ),
                       ),
@@ -305,6 +249,102 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
     }
   }
 
+  Widget _buildMovieTile(Movie movie) {
+    final posterPath = movie.posterPath;
+    final posterUrl = posterPath == null
+        ? null
+        : '${TmdbConfig.imageBaseUrl}$posterPath';
+    final year = _yearForMovie(movie.releaseDate);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Dismissible(
+        key: ValueKey('saved-dismiss-${movie.id}'),
+        direction: DismissDirection.horizontal,
+        confirmDismiss: (direction) {
+          if (direction == DismissDirection.endToStart) {
+            return _confirmDelete(context, movie.title);
+          }
+          return Future.value(true);
+        },
+        onDismissed: (direction) {
+          if (direction == DismissDirection.startToEnd) {
+            widget.bloc.add(MarkMovieAsWatchedRequested(movie: movie));
+          } else if (direction == DismissDirection.endToStart) {
+            widget.bloc.add(DeleteSavedMovieRequested(id: movie.id));
+          }
+        },
+        background: const _SwipeBackground(
+          color: Color(0xFF52C569),
+          icon: Icons.visibility,
+          alignment: Alignment.centerLeft,
+          label: 'Watched',
+        ),
+        secondaryBackground: const _SwipeBackground(
+          color: Color(0xFFE05656),
+          icon: Icons.delete_outline,
+          alignment: Alignment.centerRight,
+          label: 'Delete',
+        ),
+        child: ListTile(
+          tileColor: const Color(0xFFF7F7F7),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          leading: posterUrl == null
+              ? const Icon(Icons.local_movies)
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: CachedNetworkImage(
+                    imageUrl: posterUrl,
+                    width: 48,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+          title: Text(_titleWithYear(movie.title, year)),
+          subtitle: Text(
+            movie.overview.isEmpty ? 'Saved for later' : movie.overview,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                movie.voteAverage.toStringAsFixed(1),
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Movie> _applyReorderToFullList({
+    required List<Movie> fullList,
+    required List<Movie> filteredList,
+    required int oldIndex,
+    required int newIndex,
+  }) {
+    final adjustedIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
+    final reorderedFiltered = List<Movie>.from(filteredList);
+    final moved = reorderedFiltered.removeAt(oldIndex);
+    reorderedFiltered.insert(adjustedIndex, moved);
+
+    final filteredIds = filteredList.map((movie) => movie.id).toSet();
+    final updated = List<Movie>.from(fullList);
+    var reorderedIndex = 0;
+    for (var index = 0; index < updated.length; index += 1) {
+      if (filteredIds.contains(updated[index].id)) {
+        updated[index] = reorderedFiltered[reorderedIndex];
+        reorderedIndex += 1;
+      }
+    }
+    return updated;
+  }
+
   Set<int> _availableGenreIds(List<Movie> movies) {
     return movies.expand((movie) => movie.genreIds).toSet();
   }
@@ -337,9 +377,16 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
       return movie.genreIds.contains(_selectedGenreId);
     }).toList();
 
+    if (_sortOption == SavedSortOption.custom) {
+      return filtered;
+    }
+
     filtered.sort((a, b) {
       int compare;
       switch (_sortOption) {
+        case SavedSortOption.custom:
+          compare = 0;
+          break;
         case SavedSortOption.name:
           compare = a.title.compareTo(b.title);
           break;
@@ -370,6 +417,8 @@ class _SavedMoviesViewState extends State<_SavedMoviesView> {
 
   bool _defaultSortAscending(SavedSortOption option) {
     switch (option) {
+      case SavedSortOption.custom:
+        return true;
       case SavedSortOption.name:
         return true;
       case SavedSortOption.year:
@@ -450,7 +499,7 @@ class _FilterBar extends StatelessWidget {
   final bool isSortAscending;
   final ValueChanged<int?> onGenreChanged;
   final ValueChanged<SavedSortOption?> onSortChanged;
-  final VoidCallback onSortDirectionToggle;
+  final VoidCallback? onSortDirectionToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -496,6 +545,10 @@ class _FilterBar extends StatelessWidget {
               ),
               items: const [
                 DropdownMenuItem(
+                  value: SavedSortOption.custom,
+                  child: Text('Custom order'),
+                ),
+                DropdownMenuItem(
                   value: SavedSortOption.name,
                   child: Text('Name'),
                 ),
@@ -517,7 +570,11 @@ class _FilterBar extends StatelessWidget {
             icon: Icon(
               isSortAscending ? Icons.arrow_upward : Icons.arrow_downward,
             ),
-            tooltip: isSortAscending ? 'Ascending' : 'Descending',
+            tooltip: onSortDirectionToggle == null
+                ? 'Custom order'
+                : isSortAscending
+                ? 'Ascending'
+                : 'Descending',
           ),
         ],
       ),

@@ -8,11 +8,21 @@ class TmdbConfig {
       _parseBool(dotenv.env['TMDB_LOG_NETWORK']);
   static bool get enableAliceInspector =>
       _parseBool(dotenv.env['TMDB_ENABLE_ALICE']);
+  static int get genreCacheDays =>
+      _parseInt(dotenv.env['TMDB_GENRE_CACHE_DAYS'], fallback: 7);
 
   static bool _parseBool(String? value) {
     if (value == null) {
       return false;
     }
     return value.toLowerCase() == 'true';
+  }
+
+  static int _parseInt(String? value, {required int fallback}) {
+    final parsed = int.tryParse(value ?? '');
+    if (parsed == null) {
+      return fallback;
+    }
+    return parsed;
   }
 }

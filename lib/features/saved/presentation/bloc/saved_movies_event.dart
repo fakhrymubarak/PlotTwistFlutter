@@ -30,3 +30,12 @@ final class MarkMovieAsWatchedRequested extends SavedMoviesEvent {
   @override
   List<Object?> get props => [movie];
 }
+
+final class ReorderSavedMoviesRequested extends SavedMoviesEvent {
+  const ReorderSavedMoviesRequested({required this.movies});
+
+  final List<Movie> movies;
+
+  @override
+  List<Object?> get props => [movies];
+}

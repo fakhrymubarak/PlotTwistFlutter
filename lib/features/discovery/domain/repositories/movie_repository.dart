@@ -4,12 +4,14 @@ import '../entities/genre.dart';
 
 abstract class MovieRepository {
   Future<UnseenMoviesPage> getUnseenMovies({required int page});
-  Future<void> saveMovieInteraction({
-    required Movie movie,
-    required MovieStatus status,
-  });
-  Future<List<Movie>> getSavedMovies();
-  Future<List<Movie>> getWatchedMovies();
+  Future<void> saveMovie({required Movie movie});
+  Future<void> discardMovie({required Movie movie});
+  Future<void> markMovieAsWatched({required Movie movie});
+  Future<void> markMovieAsSaved({required Movie movie});
+  Future<List<Movie>> getSavedMovies({required bool useCustomOrder});
+  Future<List<Movie>> getWatchedMovies({required bool useCustomOrder});
   Future<void> deleteSavedMovie({required int id});
+  Future<void> reorderSavedMovies({required List<int> orderedIds});
+  Future<void> reorderWatchedMovies({required List<int> orderedIds});
   Future<List<Genre>> getGenres();
 }

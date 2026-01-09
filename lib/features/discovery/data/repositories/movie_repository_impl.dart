@@ -1,9 +1,11 @@
-import '../../domain/entities/movie.dart';
+import '../../../../core/config/tmdb_config.dart';
 import '../../domain/entities/genre.dart';
+import '../../domain/entities/movie.dart';
 import '../../domain/entities/unseen_movies_page.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../datasources/movie_local_data_source.dart';
 import '../datasources/movie_remote_data_source.dart';
+import '../models/genre_model.dart';
 import '../models/movie_model.dart';
 
 class MovieRepositoryImpl implements MovieRepository {
@@ -14,7 +16,6 @@ class MovieRepositoryImpl implements MovieRepository {
 
   final MovieRemoteDataSource remoteDataSource;
   final MovieLocalDataSource localDataSource;
-  List<Genre>? _cachedGenres;
 
   @override
   Future<UnseenMoviesPage> getUnseenMovies({required int page}) async {
@@ -43,41 +44,83 @@ class MovieRepositoryImpl implements MovieRepository {
   }
 
   @override
-  Future<List<Movie>> getSavedMovies() async {
-    final saved = await localDataSource.fetchSavedMovies();
+  Future<List<Movie>> getSavedMovies({required bool useCustomOrder}) async {
+    final saved = await localDataSource.fetchSavedMovies(
+      sortByCustomOrder: useCustomOrder,
+    );
     return saved.map<Movie>((movie) => movie).toList();
   }
 
   @override
-  Future<List<Movie>> getWatchedMovies() async {
-    final watched = await localDataSource.fetchWatchedMovies();
+  Future<List<Movie>> getWatchedMovies({required bool useCustomOrder}) async {
+    final watched = await localDataSource.fetchWatchedMovies(
+      sortByCustomOrder: useCustomOrder,
+    );
     return watched.map<Movie>((movie) => movie).toList();
   }
 
   @override
-  Future<void> saveMovieInteraction({
-    required Movie movie,
-    required MovieStatus status,
-  }) {
-    return localDataSource.saveMovieInteraction(
-      movie: MovieModel.fromEntity(movie),
-      status: status,
-    );
+  Future<void> saveMovie({required Movie movie}) {
+    return localDataSource.saveMovie(MovieModel.fromEntity(movie));
+  }
+
+  @override
+  Future<void> discardMovie({required Movie movie}) {
+    return localDataSource.discardMovie(MovieModel.fromEntity(movie));
+  }
+
+  @override
+  Future<void> markMovieAsWatched({required Movie movie}) {
+    return localDataSource.moveSavedToWatched(MovieModel.fromEntity(movie));
+  }
+
+  @override
+  Future<void> markMovieAsSaved({required Movie movie}) {
+    return localDataSource.moveWatchedToSaved(MovieModel.fromEntity(movie));
   }
 
   @override
   Future<void> deleteSavedMovie({required int id}) {
-    return localDataSource.deleteMovieById(id);
+    return localDataSource.deleteSavedMovieById(id);
+  }
+
+  @override
+  Future<void> reorderSavedMovies({required List<int> orderedIds}) {
+    return localDataSource.updateSavedOrder(orderedIds);
+  }
+
+  @override
+  Future<void> reorderWatchedMovies({required List<int> orderedIds}) {
+    return localDataSource.updateWatchedOrder(orderedIds);
   }
 
   @override
   Future<List<Genre>> getGenres() async {
-    final cached = _cachedGenres;
-    if (cached != null) {
-      return cached;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final cacheDays = TmdbConfig.genreCacheDays;
+    final cacheWindowMs = Duration(days: cacheDays).inMilliseconds;
+    if (cacheWindowMs > 0) {
+      final updatedAt = await localDataSource.fetchGenresUpdatedAt();
+      if (updatedAt != null && now - updatedAt <= cacheWindowMs) {
+        final cached = await localDataSource.fetchGenres();
+        if (cached.isNotEmpty) {
+          return cached;
+        }
+      }
     }
+
     final genres = await remoteDataSource.fetchGenres();
-    _cachedGenres = genres;
+    await localDataSource.upsertGenres(
+      genres: genres.map(_asGenreModel).toList(),
+      updatedAt: now,
+    );
     return genres;
+  }
+
+  GenreModel _asGenreModel(Genre genre) {
+    if (genre is GenreModel) {
+      return genre;
+    }
+    return GenreModel(id: genre.id, name: genre.name);
   }
 }

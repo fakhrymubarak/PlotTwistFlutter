@@ -7,9 +7,6 @@ class MarkMovieAsSaved {
   final MovieRepository repository;
 
   Future<void> call({required Movie movie}) {
-    return repository.saveMovieInteraction(
-      movie: movie,
-      status: MovieStatus.saved,
-    );
+    return repository.markMovieAsSaved(movie: movie);
   }
 }

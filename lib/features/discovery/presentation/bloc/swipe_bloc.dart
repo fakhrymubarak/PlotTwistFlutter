@@ -4,16 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/movie.dart';
 import '../../domain/usecases/get_unseen_movies.dart';
-import '../../domain/usecases/save_movie_interaction.dart';
+import '../../domain/usecases/discard_movie.dart';
+import '../../domain/usecases/save_movie.dart';
 import 'swipe_event.dart';
 import 'swipe_state.dart';
 
 class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   SwipeBloc({
     required GetUnseenMovies getUnseenMovies,
-    required SaveMovieInteraction saveMovieInteraction,
+    required SaveMovie saveMovie,
+    required DiscardMovie discardMovie,
   }) : _getUnseenMovies = getUnseenMovies,
-       _saveMovieInteraction = saveMovieInteraction,
+       _saveMovie = saveMovie,
+       _discardMovie = discardMovie,
        super(const SwipeLoading()) {
     on<LoadMoviesRequested>(_onLoadMoviesRequested);
     on<LoadMoreRequested>(_onLoadMoreRequested);
@@ -22,7 +25,8 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   }
 
   final GetUnseenMovies _getUnseenMovies;
-  final SaveMovieInteraction _saveMovieInteraction;
+  final SaveMovie _saveMovie;
+  final DiscardMovie _discardMovie;
   bool _isLoadingMore = false;
 
   Future<void> _onLoadMoviesRequested(
@@ -71,14 +75,10 @@ class SwipeBloc extends Bloc<SwipeEvent, SwipeState> {
   }
 
   Future<void> _onSwipeRight(SwipeRight event, Emitter<SwipeState> emit) async {
-    unawaited(
-      _saveMovieInteraction(movie: event.movie, status: MovieStatus.saved),
-    );
+    unawaited(_saveMovie(movie: event.movie));
   }
 
   Future<void> _onSwipeLeft(SwipeLeft event, Emitter<SwipeState> emit) async {
-    unawaited(
-      _saveMovieInteraction(movie: event.movie, status: MovieStatus.discarded),
-    );
+    unawaited(_discardMovie(movie: event.movie));
   }
 }
