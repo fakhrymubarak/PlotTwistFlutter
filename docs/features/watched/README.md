@@ -28,7 +28,9 @@ A new screen to keep track of movies the user has already watched. It provides a
 - **Dashboard** (Update): Add a third menu entry for Watched Movies (menu order: Discover, Saved, Watched).
 
 ## Data sources
-- Local: SQLite via `sqflite`. Use a single `movies` table with a `status` field that includes `WATCHED` (alongside existing `SAVED`/`DISCARDED`) so all interactions are persisted for no-repeat filtering.
+- Local: SQLite via `sqflite`. Use separate list tables for `saved_movies`,
+  `watched_movies`, and `discarded_movies`, with shared metadata in `movies`.
+  Watched membership is tracked in `watched_movies`.
 - Remote: Sync with TMDB if account features are enabled (future).
 
 ## Architecture
@@ -38,12 +40,12 @@ A new screen to keep track of movies the user has already watched. It provides a
     - Create `WatchedMoviesScreen` and `WatchedMoviesBloc` with filter/sort controls matching Saved Movies; auto-refresh the watched list after a successful mark or unwatch.
     - Add an unwatch swipe on `WatchedMoviesScreen` (`endToStart`) with confirmation.
 - **Domain**: 
-    - UseCase: `MarkMovieAsWatched(id)` updates status to `WATCHED`.
-    - UseCase: `GetWatchedMovies()` returns `WATCHED` items.
-    - UseCase: `MarkMovieAsSaved(id)` (or `UnwatchMovie(id)`) updates status back to `SAVED`.
+    - UseCase: `MarkMovieAsWatched(id)` moves from `saved_movies` to `watched_movies`.
+    - UseCase: `GetWatchedMovies()` reads from `watched_movies`.
+    - UseCase: `MarkMovieAsSaved(id)` (or `UnwatchMovie(id)`) moves from `watched_movies` to `saved_movies`.
 - **Data**: 
-    - Update `MovieRepository` with methods to mark watched, mark saved (unwatch), and fetch watched movies by status.
-    - Update Local Data Source to persist the change.
+    - Update `MovieRepository` with methods to move movies between list tables and fetch watched movies.
+    - Update Local Data Source to persist list table changes.
 
 ## Dependencies
 - None (uses existing packages).
@@ -66,4 +68,4 @@ A new screen to keep track of movies the user has already watched. It provides a
 - Event: `movie_marked_watched` (id, title).
 
 ## Discovery impact
-- Marking a movie as watched must persist it in SQLite so it is excluded from discovery results (no repeats).
+- Movies in `saved_movies`, `watched_movies`, or `discarded_movies` must be excluded from discovery results (no repeats).
