@@ -15,7 +15,6 @@ void main() {
     registerFallbackValue(
       const Movie(id: 0, title: 'Fallback', posterPath: null, overview: ''),
     );
-    registerFallbackValue(MovieStatus.saved);
   });
 
   setUp(() {
@@ -31,14 +30,22 @@ void main() {
     when(
       () => repository.getUnseenMovies(page: any(named: 'page')),
     ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
-    when(() => repository.getSavedMovies()).thenAnswer((_) async => []);
-    when(() => repository.getWatchedMovies()).thenAnswer((_) async => []);
+    when(
+      () => repository.getSavedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).thenAnswer((_) async => []);
+    when(
+      () => repository.getWatchedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).thenAnswer((_) async => []);
     when(() => repository.getGenres()).thenAnswer((_) async => []);
     when(
-      () => repository.saveMovieInteraction(
-        movie: any(named: 'movie'),
-        status: any(named: 'status'),
-      ),
+      () => repository.saveMovie(movie: any(named: 'movie')),
+    ).thenAnswer((_) async {});
+    when(
+      () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
 
     Get.put<MovieRepository>(repository);
@@ -59,14 +66,22 @@ void main() {
     when(
       () => repository.getUnseenMovies(page: any(named: 'page')),
     ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
-    when(() => repository.getSavedMovies()).thenAnswer((_) async => []);
-    when(() => repository.getWatchedMovies()).thenAnswer((_) async => []);
+    when(
+      () => repository.getSavedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).thenAnswer((_) async => []);
+    when(
+      () => repository.getWatchedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).thenAnswer((_) async => []);
     when(() => repository.getGenres()).thenAnswer((_) async => []);
     when(
-      () => repository.saveMovieInteraction(
-        movie: any(named: 'movie'),
-        status: any(named: 'status'),
-      ),
+      () => repository.saveMovie(movie: any(named: 'movie')),
+    ).thenAnswer((_) async {});
+    when(
+      () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
 
     Get.put<MovieRepository>(repository);
@@ -78,7 +93,11 @@ void main() {
     await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.getSavedMovies()).called(2);
+    verify(
+      () => repository.getSavedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).called(2);
   });
 
   testWidgets('refreshes saved movies on pull to refresh', (
@@ -88,14 +107,22 @@ void main() {
     when(
       () => repository.getUnseenMovies(page: any(named: 'page')),
     ).thenAnswer((_) async => const UnseenMoviesPage(page: 1, movies: []));
-    when(() => repository.getSavedMovies()).thenAnswer((_) async => []);
-    when(() => repository.getWatchedMovies()).thenAnswer((_) async => []);
+    when(
+      () => repository.getSavedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).thenAnswer((_) async => []);
+    when(
+      () => repository.getWatchedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).thenAnswer((_) async => []);
     when(() => repository.getGenres()).thenAnswer((_) async => []);
     when(
-      () => repository.saveMovieInteraction(
-        movie: any(named: 'movie'),
-        status: any(named: 'status'),
-      ),
+      () => repository.saveMovie(movie: any(named: 'movie')),
+    ).thenAnswer((_) async {});
+    when(
+      () => repository.discardMovie(movie: any(named: 'movie')),
     ).thenAnswer((_) async {});
 
     Get.put<MovieRepository>(repository);
@@ -110,6 +137,10 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, 300));
     await tester.pumpAndSettle();
 
-    verify(() => repository.getSavedMovies()).called(3);
+    verify(
+      () => repository.getSavedMovies(
+        useCustomOrder: any(named: 'useCustomOrder'),
+      ),
+    ).called(3);
   });
 }

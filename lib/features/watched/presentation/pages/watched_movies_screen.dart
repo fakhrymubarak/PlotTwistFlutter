@@ -272,30 +272,33 @@ class _WatchedMoviesViewState extends State<_WatchedMoviesView> {
           alignment: Alignment.centerRight,
           label: 'Back to saved',
         ),
-        child: ListTile(
-          tileColor: const Color(0xFFF7F7F7),
+        child: Material(
+          color: const Color(0xFFF7F7F7),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          leading: posterUrl == null
-              ? const Icon(Icons.local_movies)
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: CachedNetworkImage(
-                    imageUrl: posterUrl,
-                    width: 48,
-                    fit: BoxFit.cover,
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            leading: posterUrl == null
+                ? const Icon(Icons.local_movies)
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: CachedNetworkImage(
+                      imageUrl: posterUrl,
+                      width: 48,
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                ),
-          title: Text(_titleWithYear(movie.title, year)),
-          subtitle: Text(
-            movie.overview.isEmpty ? 'Watched' : movie.overview,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: Text(
-            movie.voteAverage.toStringAsFixed(1),
-            style: Theme.of(context).textTheme.labelLarge,
+            title: Text(_titleWithYear(movie.title, year)),
+            subtitle: Text(
+              movie.overview.isEmpty ? 'Watched' : movie.overview,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: Text(
+              movie.voteAverage.toStringAsFixed(1),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
           ),
         ),
       ),

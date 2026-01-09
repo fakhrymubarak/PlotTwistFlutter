@@ -4,18 +4,22 @@ import 'package:mocktail/mocktail.dart';
 import 'package:plot_twist/features/discovery/domain/entities/movie.dart';
 import 'package:plot_twist/features/discovery/domain/entities/unseen_movies_page.dart';
 import 'package:plot_twist/features/discovery/domain/usecases/get_unseen_movies.dart';
-import 'package:plot_twist/features/discovery/domain/usecases/save_movie_interaction.dart';
+import 'package:plot_twist/features/discovery/domain/usecases/discard_movie.dart';
+import 'package:plot_twist/features/discovery/domain/usecases/save_movie.dart';
 import 'package:plot_twist/features/discovery/presentation/bloc/swipe_bloc.dart';
 import 'package:plot_twist/features/discovery/presentation/bloc/swipe_event.dart';
 import 'package:plot_twist/features/discovery/presentation/bloc/swipe_state.dart';
 
 class MockGetUnseenMovies extends Mock implements GetUnseenMovies {}
 
-class MockSaveMovieInteraction extends Mock implements SaveMovieInteraction {}
+class MockSaveMovie extends Mock implements SaveMovie {}
+
+class MockDiscardMovie extends Mock implements DiscardMovie {}
 
 void main() {
   late MockGetUnseenMovies getUnseenMovies;
-  late MockSaveMovieInteraction saveMovieInteraction;
+  late MockSaveMovie saveMovie;
+  late MockDiscardMovie discardMovie;
   late SwipeBloc bloc;
 
   const movie = Movie(
@@ -27,15 +31,16 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(movie);
-    registerFallbackValue(MovieStatus.saved);
   });
 
   setUp(() {
     getUnseenMovies = MockGetUnseenMovies();
-    saveMovieInteraction = MockSaveMovieInteraction();
+    saveMovie = MockSaveMovie();
+    discardMovie = MockDiscardMovie();
     bloc = SwipeBloc(
       getUnseenMovies: getUnseenMovies,
-      saveMovieInteraction: saveMovieInteraction,
+      saveMovie: saveMovie,
+      discardMovie: discardMovie,
     );
   });
 
@@ -73,19 +78,14 @@ void main() {
     'saves movie interaction on swipe right',
     build: () {
       when(
-        () => saveMovieInteraction(
-          movie: any(named: 'movie'),
-          status: any(named: 'status'),
-        ),
+        () => saveMovie(movie: any(named: 'movie')),
       ).thenAnswer((_) async {});
       return bloc;
     },
     seed: () => const SwipeLoaded(movies: [movie], nextPage: 2),
     act: (bloc) => bloc.add(const SwipeRight(movie: movie)),
     verify: (_) {
-      verify(
-        () => saveMovieInteraction(movie: movie, status: MovieStatus.saved),
-      ).called(1);
+      verify(() => saveMovie(movie: movie)).called(1);
     },
   );
 
@@ -93,10 +93,7 @@ void main() {
     'does not emit states on swipe left',
     build: () {
       when(
-        () => saveMovieInteraction(
-          movie: any(named: 'movie'),
-          status: any(named: 'status'),
-        ),
+        () => discardMovie(movie: any(named: 'movie')),
       ).thenAnswer((_) async {});
       return bloc;
     },
@@ -110,9 +107,7 @@ void main() {
     act: (bloc) => bloc.add(const SwipeLeft(movie: movie)),
     expect: () => const <SwipeState>[],
     verify: (_) {
-      verify(
-        () => saveMovieInteraction(movie: movie, status: MovieStatus.discarded),
-      ).called(1);
+      verify(() => discardMovie(movie: movie)).called(1);
     },
   );
 

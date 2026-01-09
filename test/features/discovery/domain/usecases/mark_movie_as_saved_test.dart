@@ -24,19 +24,11 @@ void main() {
 
   test('saves movie interaction as saved', () async {
     when(
-      () => repository.saveMovieInteraction(
-        movie: movie,
-        status: MovieStatus.saved,
-      ),
+      () => repository.markMovieAsSaved(movie: movie),
     ).thenAnswer((_) async {});
 
     await usecase(movie: movie);
 
-    verify(
-      () => repository.saveMovieInteraction(
-        movie: movie,
-        status: MovieStatus.saved,
-      ),
-    ).called(1);
+    verify(() => repository.markMovieAsSaved(movie: movie)).called(1);
   });
 }

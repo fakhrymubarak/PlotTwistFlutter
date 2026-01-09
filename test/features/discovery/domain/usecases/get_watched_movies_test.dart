@@ -20,11 +20,13 @@ void main() {
       Movie(id: 3, title: 'Watched', posterPath: '/watched.jpg', overview: ''),
     ];
 
-    when(() => repository.getWatchedMovies()).thenAnswer((_) async => movies);
+    when(
+      () => repository.getWatchedMovies(useCustomOrder: true),
+    ).thenAnswer((_) async => movies);
 
     final result = await usecase();
 
     expect(result, movies);
-    verify(() => repository.getWatchedMovies()).called(1);
+    verify(() => repository.getWatchedMovies(useCustomOrder: true)).called(1);
   });
 }
