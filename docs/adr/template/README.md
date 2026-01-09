@@ -4,7 +4,7 @@ Use this template when creating a new Android ADR. Copy this file into a new sub
 
 - Status: `<TBD|Proposed|Accepted|Rejected|Superseded>`
 - Date: `<DD/MM/YYYY>`
-- Deciders: `<team/role names>`
+- Deciders: `Fakhry Mubarak with Codex Agent `
 - Drivers: `<key drivers>`
 
 ## Table of contents
