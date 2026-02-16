@@ -120,7 +120,7 @@ void main() {
       () => repository.getSavedMovies(
         useCustomOrder: any(named: 'useCustomOrder'),
       ),
-    ).called(2);
+    ).called(3);
   });
 
   testWidgets('refreshes saved movies on pull to refresh', (
@@ -168,6 +168,6 @@ void main() {
       () => repository.getSavedMovies(
         useCustomOrder: any(named: 'useCustomOrder'),
       ),
-    ).called(3);
+    ).called(4);
   });
 }
